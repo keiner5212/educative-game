@@ -18,14 +18,14 @@ const LETTERS = ["A", "B", "C", "D"];
  */
 export function askRiddle(riddle: Riddle, wildcards: number): Promise<RiddleOutcome> {
 	return new Promise((resolve) => {
-		const dialog = el("div", "dialog panel dialog--no-portrait riddle");
-		const body = el("div", "dialog__body");
+		const dialog = el("div", "panel riddle");
+		const body = el("div", "riddle__body");
 
 		const head = el("div", "riddle__head");
-		head.append(el("span", "dialog__name", "Enigma"));
+		head.append(el("span", "riddle__name", "Enigma"));
 		head.append(el("span", "riddle__badge", CATEGORY_NAMES[riddle.category]));
 
-		const text = el("div", "dialog__text", riddle.question);
+		const text = el("div", "riddle__question", riddle.question);
 		const hint = el("div", "riddle__hint");
 		const options = el("div", "riddle__options");
 		const tools = el("div", "riddle__tools");

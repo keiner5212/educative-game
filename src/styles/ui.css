@@ -645,7 +645,36 @@ input[type="range"].setting__range::-moz-range-thumb {
 /* Riddle ------------------------------------------------------------------ */
 
 .riddle {
+	position: absolute;
+	left: 50%;
+	bottom: 4vh;
+	transform: translateX(-50%);
 	width: min(760px, 94vw);
+	padding: 14px 18px;
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 18px;
+	align-items: center;
+	animation: dialog-in var(--speed) ease-out;
+}
+
+.riddle__body {
+	display: grid;
+	gap: 4px;
+}
+
+.riddle__name {
+	font-size: 1.05rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--gold);
+}
+
+.riddle__question {
+	min-height: 3.4em;
+	font-size: 1.12rem;
+	white-space: pre-wrap;
 }
 
 .riddle__head {
