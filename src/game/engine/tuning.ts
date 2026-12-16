@@ -44,6 +44,8 @@ export const Gameplay = {
 	MAX_LIVES_BONUS: 3,
 	PLAYER_WIDTH: 44,
 	SPRITE_SCALE: 2,
+	/** Distance from the spawn where no enemy may walk: the hero is safe there. */
+	SPAWN_SAFE_ZONE: 140,
 	COIN_SIZE: 26,
 	GEM_SIZE: 40,
 	STAR_SIZE: 36,

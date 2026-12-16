@@ -7,7 +7,7 @@ import {
 	PlayerActor,
 } from "./actor";
 import { Input } from "./input";
-import { Physics } from "./tuning";
+import { Gameplay, Physics } from "./tuning";
 import { actorBox, boxesOverlap, Box } from "./utils";
 
 export interface WorldOptions {
@@ -17,6 +17,8 @@ export interface WorldOptions {
 	levelWidth: number;
 	groundY: number;
 	killLine: number;
+	/** Where the hero appears. No enemy may walk over that place. */
+	spawnX?: number;
 	onJump?: (player: PlayerActor) => void;
 	onPickup?: (pickup: Pickup) => void;
 	onSwitchActivated?: (target: Switch) => void;
@@ -57,6 +59,11 @@ export class World {
 	readonly doors: Door[] = [];
 	readonly platforms: Platform[];
 	readonly input: Input;
+	/**
+	 * The left of the area where the hero appears. No enemy may cross it, so
+	 * a hero that waits there is never hit while the scene plays.
+	 */
+	readonly safeLine: number;
 
 	player: PlayerActor | null = null;
 	isFinished = false;
@@ -70,6 +77,7 @@ export class World {
 	) {
 		this.platforms = options.platforms;
 		this.input = options.input;
+		this.safeLine = (options.spawnX ?? 0) + Gameplay.SPAWN_SAFE_ZONE;
 
 		this.context = {
 			input: options.input,
@@ -138,10 +146,22 @@ export class World {
 			actor.step(delta, this.context);
 		}
 
+		this.resolveSafeZone();
 		this.resolveDoors();
 		this.resolveContacts();
 		this.resolvePickups();
 		this.checkFalling();
+	}
+
+	/** Keeps the enemies out of the place where the hero appears. */
+	private resolveSafeZone(): void {
+		for (const actor of this.actors) {
+			if (!(actor instanceof EnemyActor)) continue;
+			if (actor.x >= this.safeLine) continue;
+
+			actor.x = this.safeLine;
+			if (actor.velocityX < 0) actor.velocityX = 0;
+		}
 	}
 
 	private stepPlatforms(delta: number): void {

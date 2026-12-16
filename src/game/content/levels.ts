@@ -240,7 +240,7 @@ export const levels: LevelDefinition[] = [
 			{ x: 2850, dy: 60 },
 		],
 		enemies: [
-			{ kind: "slime", x: 400, from: 250, to: 750 },
+			{ kind: "slime", x: 400, from: 280, to: 750 },
 			{ kind: "alien", x: 1300, from: 1000, to: 1650, variant: 3 },
 			{ kind: "eye", x: 2200, from: 1900, to: 2450 },
 		],
@@ -332,7 +332,7 @@ export const levels: LevelDefinition[] = [
 			{ x: 3400, dy: 60 },
 		],
 		enemies: [
-			{ kind: "slime", x: 400, from: 250, to: 650 },
+			{ kind: "slime", x: 400, from: 280, to: 650 },
 			{ kind: "eye", x: 1300, from: 950, to: 1450 },
 			{ kind: "alien", x: 2700, from: 2550, to: 3200, variant: 3 },
 		],

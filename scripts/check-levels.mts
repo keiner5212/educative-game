@@ -12,6 +12,8 @@ import {
 
 const PLAYER_HEIGHT = 80;
 const STOMP_TOLERANCE = 14;
+const SPAWN_X = 140;
+const SPAWN_SAFE_ZONE = 140;
 const ENEMY_HEIGHTS: Record<string, number> = {
 	slime: 50,
 	eye: 60,
@@ -139,8 +141,22 @@ for (const level of levels) {
 	}
 
 	for (const enemy of level.enemies ?? []) {
-		if (ENEMY_HEIGHTS[enemy.kind] <= JUMP_REACH + STOMP_TOLERANCE) continue;
+		if (ENEMY_HEIGHTS[enemy.kind] <= JUMP_REACH + STOMP_TOLERANCE) {
+			// The patrol may not reach the place where the hero appears.
+			if (enemy.from < SPAWN_X + SPAWN_SAFE_ZONE) {
+				console.log(
+					`level ${level.id}: the ${enemy.kind} patrols over the spawn (from ${enemy.from})`
+				);
+				problems += 1;
+			}
+			continue;
+		}
 		console.log(`level ${level.id}: the ${enemy.kind} is too tall to be stomped`);
+		problems += 1;
+	}
+
+	if (level.boss && level.boss.from < SPAWN_X + SPAWN_SAFE_ZONE) {
+		console.log(`level ${level.id}: the count patrols over the spawn`);
 		problems += 1;
 	}
 }

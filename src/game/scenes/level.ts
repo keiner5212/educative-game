@@ -109,6 +109,7 @@ export class LevelRunner {
 			levelWidth: level.width,
 			groundY: this.view.groundY,
 			killLine: this.view.height + 90,
+			spawnX: PLAYER_SPAWN_X,
 			onJump: () => playSound("jump"),
 			onPickup: (pickup) => this.collect(pickup),
 			onSwitchActivated: (target) => this.openDoor(target),
@@ -135,7 +136,9 @@ export class LevelRunner {
 	}
 
 	async run(): Promise<LevelRun> {
+		this.player.frozen = true;
 		await this.showLevelCard();
+		this.player.frozen = false;
 		const run = await new Promise<LevelRun>((resolve) => {
 			this.resolveRun = resolve;
 		});
@@ -287,7 +290,6 @@ export class LevelRunner {
 				1
 			);
 		}
-
 		if (this.level.boss) {
 			const boss = this.level.boss;
 			this.spawnEnemy(
@@ -318,8 +320,7 @@ export class LevelRunner {
 	): void {
 		const clips = enemyClips(kind, variant);
 		const frames =
-			kind === "alien" ? enemyFrames.aliens[variant % 4] : enemyFrames[kind];
-		const metricsName =
+			kind === "alien" ? enemyFrames.aliens[variant % 4] : enemyFrames[kind];		const metricsName =
 			kind === "slime"
 				? "enemies/slime-idle-1"
 				: kind === "eye"
@@ -329,6 +330,14 @@ export class LevelRunner {
 						: `enemies/alien-${variant + 1}-a`;
 		const metrics = spriteMetrics(metricsName);
 		const displaySize = isBoss ? BOSS_SIZE : SPRITE_SIZE;
+
+		// The enemy never walks over the place where the hero appears.
+		const safe = this.world.safeLine;
+		const patrol = {
+			...behavior,
+			from: Math.max(behavior.from, safe),
+			to: Math.max(behavior.to, safe),
+		};
 
 		const sprite = new Sprite(Assets.get<Texture>(frames.idle[0]));
 		sprite.scale.set(displaySize / metrics.width);
@@ -340,14 +349,22 @@ export class LevelRunner {
 		};
 
 		const actor = isBoss
-			? new BossActor(sprite, clips, options, x, this.view.groundY, behavior, health)
+			? new BossActor(
+				sprite,
+				clips,
+				options,
+				Math.max(x, safe),
+				this.view.groundY,
+				patrol,
+				health
+			)
 			: new EnemyActor(
 				sprite,
 				clips,
 				options,
-				x,
+				Math.max(x, safe),
 				this.view.groundY,
-				behavior,
+				patrol,
 				health
 			);
 

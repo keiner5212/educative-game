@@ -13,6 +13,7 @@
 - The levels are built from those numbers: steps of 80 px, pits of at most 170 px, enemies shorter than the jump. `pnpm check:levels` (`scripts/check-levels.mts`) verifies every platform, star, diamond and button.
 - The tile band of a platform hangs under its walking surface, so the top of the tile is where the hero stands.
 - A button has no height of its own: `surfaceHeight(level, x)` gives the surface under it and the button stands on it.
+- No enemy may walk over the spawn: the world holds a `safeLine` (`spawnX + Gameplay.SPAWN_SAFE_ZONE`), the patrols are cut there and the world pushes any enemy that crosses it back.
 
 ## Pixi quirks in this project
 - Load textures with HTMLImageElement: `Assets.init({ preferences: { preferCreateImageBitmap: false, preferWorkers: false } })` and one `Assets.load([...urls])` batch. The ImageBitmap path mixes bitmaps between URLs and the parallel per-URL loads leave textures black.
