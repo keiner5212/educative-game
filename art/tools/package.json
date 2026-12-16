@@ -1,0 +1,12 @@
+{
+	"name": "educative-game-art-tools",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"description": "SVG sprite generator for Educative Game",
+	"dependencies": {
+		"@resvg/resvg-js": "2.6.2",
+		"jpeg-js": "^0.4.4",
+		"pngjs": "7.0.0"
+	}
+}

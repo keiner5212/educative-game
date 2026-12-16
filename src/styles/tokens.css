@@ -1,0 +1,38 @@
+/*
+   Design tokens for the whole interface.
+   Every colour used by the UI comes from the game palette so the DOM layer
+   and the Pixi scene share one visual language.
+*/
+
+:root {
+	--ink: #0b0812;
+	--ink-soft: #141021;
+
+	--panel: #191233;
+	--panel-raised: #241b4a;
+	--panel-deep: #100b22;
+
+	--edge: #6b5aa8;
+	--edge-bright: #9d8ad8;
+
+	--text: #f4ecdd;
+	--text-dim: #a89bc6;
+	--text-dark: #241b4a;
+
+	--gold: #f2d05a;
+	--gold-deep: #c99a2e;
+	--green: #7ad64a;
+	--green-deep: #3f8a2a;
+	--red: #e05a6a;
+	--red-deep: #9c2f3d;
+	--blue: #6aa4f0;
+	--blue-deep: #2f5fb0;
+
+	--font-pixel: "Pixelify Sans", "Courier New", monospace;
+
+	--border: 3px solid var(--ink);
+	--shadow-hard: 4px 4px 0 rgba(0, 0, 0, 0.55);
+	--shadow-soft: 0 8px 0 rgba(0, 0, 0, 0.35);
+
+	--speed: 120ms;
+}

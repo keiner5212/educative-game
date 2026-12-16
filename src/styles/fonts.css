@@ -1,0 +1,42 @@
+/*
+   Pixelify Sans, self hosted so the interface never depends on a third party
+   request. font-display: block hides the text until the font is ready instead
+   of painting a fallback face first, and main.ts waits for these files before
+   it builds any interface, so the player never sees the typeface change.
+*/
+
+@font-face {
+	font-family: "Pixelify Sans";
+	font-style: normal;
+	font-weight: 400;
+	font-display: block;
+	src: url("@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2")
+		format("woff2");
+}
+
+@font-face {
+	font-family: "Pixelify Sans";
+	font-style: normal;
+	font-weight: 500;
+	font-display: block;
+	src: url("@fontsource/pixelify-sans/files/pixelify-sans-latin-500-normal.woff2")
+		format("woff2");
+}
+
+@font-face {
+	font-family: "Pixelify Sans";
+	font-style: normal;
+	font-weight: 600;
+	font-display: block;
+	src: url("@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2")
+		format("woff2");
+}
+
+@font-face {
+	font-family: "Pixelify Sans";
+	font-style: normal;
+	font-weight: 700;
+	font-display: block;
+	src: url("@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2")
+		format("woff2");
+}

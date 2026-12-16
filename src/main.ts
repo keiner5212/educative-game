@@ -1,47 +1,77 @@
-// page size
-document.body.style.height = `${visualViewport?.height}px`
+import "./styles/base.css";
+import "./styles/ui.css";
 
-// styles
-import "./style.css"
-import "./assets/scripts/components/modal.css"
-import '@fortawesome/fontawesome-free/css/all.min.css';
-import "./assets/styles/background.css"
+import { musicEnabled, playMusic, setMusicEnabled, setVolume, storedVolume } from "./game/audio";
+import { startGame } from "./game/scenes/game";
+import { showMenu } from "./ui/menu";
+import { showCredits, showInfo, showRules, showSettings } from "./ui/modal";
 
-// imports
-import { createModal } from './assets/scripts/components/modal';
-import { IsMobile, openModal } from './assets/scripts/utils';
-import { ShowMenu } from "./assets/scripts/game/menu";
-import { playMusic } from "./assets/scripts/game/motor/music";
+let removeMenu: (() => void) | null = null;
 
-const acepted = localStorage.getItem("accepted")
-if (acepted == "true") {
-    if (localStorage.getItem("music") == "true" || !localStorage.getItem("music")) {
-        playMusic()
-    }
-    ShowMenu()
-} else {
-    createModal("Informacion", "El siguiente juego es educativo y solo esta disponible en el navegador web para computadores", "Ok", "Salir",
-        () => {
-            if (IsMobile()) {
-                document.location.href = "https://google.com";
-            } else {
-                localStorage.setItem("accepted", "true")
-                playMusic()
-                ShowMenu()
-            }
-        },
-        () => {
-            document.location.href = "https://google.com";
-        }
-    )
-    openModal()
+function openMenu(): void {
+	removeMenu?.();
+	removeMenu = showMenu({
+		onPlay: () => {
+			removeMenu?.();
+			removeMenu = null;
+			void startGame().then(() => openMenu());
+		},
+		onSettings: () => {
+			void showSettings(storedVolume(), musicEnabled(), (volume, enabled) => {
+				setVolume(volume);
+				setMusicEnabled(enabled);
+			});
+		},
+		onRules: () => void showRules(),
+		onCredits: () => void showCredits(),
+	});
 }
 
+function firstRun(): void {
+	void showInfo(
+		"Enigma World",
+		"Un juego educativo de adivinanzas, plataformas y puntería. " +
+			"Se juega con teclado en el navegador. ¿Empezamos?"
+	).then(() => {
+		localStorage.setItem("accepted", "true");
+		playMusic();
+		openMenu();
+	});
+}
 
-window.addEventListener("resize", () => {
-    const wraper = document.getElementById("root-wraper")
-    if (wraper) {
-        wraper.style.height = `${visualViewport?.height}px`
-        wraper.style.width = `${visualViewport?.width}px`
-    }
-})
+/**
+ * The interface is only built once the typeface is ready, so the player never
+ * sees a fallback font appear and then change.
+ */
+async function fontsReady(): Promise<void> {
+	if (!document.fonts) return;
+	const faces = ["400", "600", "700"].map((weight) => `${weight} 18px "Pixelify Sans"`);
+	await Promise.race([
+		Promise.all(faces.map((face) => document.fonts.load(face, "Enigma World"))),
+		new Promise((resolve) => setTimeout(resolve, 2500)),
+	]);
+}
+
+async function boot(): Promise<void> {
+	await fontsReady();
+	document.getElementById("boot")?.remove();
+
+	if (localStorage.getItem("accepted") === "true") {
+		playMusic();
+		openMenu();
+	} else {
+		firstRun();
+	}
+
+	if (import.meta.env.DEV && location.hash.startsWith("#play")) {
+		removeMenu?.();
+		removeMenu = null;
+		void startGame().then(() => openMenu());
+	}
+
+	if (import.meta.env.DEV && location.hash.length > 1) {
+		void import("./dev-autopilot").then((module) => module.autopilot());
+	}
+}
+
+void boot();

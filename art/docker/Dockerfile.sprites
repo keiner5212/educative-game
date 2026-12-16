@@ -1,0 +1,13 @@
+FROM node:20-alpine
+
+WORKDIR /opt/art
+
+COPY tools/package.json /opt/art/tools/package.json
+RUN npm install --prefix /opt/art/tools --omit=dev --no-audit --no-fund
+
+COPY tools /opt/art/tools
+
+ENV ART_DIR=/workspace/art
+ENV ASSET_DIR=/out
+
+ENTRYPOINT ["node", "/opt/art/tools/build-sprites.mjs"]

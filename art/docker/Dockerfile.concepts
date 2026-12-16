@@ -1,0 +1,14 @@
+FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+
+WORKDIR /art
+
+RUN pip install --no-cache-dir \
+	"diffusers==0.31.0" \
+	"transformers==4.46.3" \
+	"accelerate==1.1.1" \
+	"safetensors==0.4.5" \
+	"Pillow==11.0.0"
+
+COPY concepts.py /art/concepts.py
+
+ENTRYPOINT ["python", "/art/concepts.py"]

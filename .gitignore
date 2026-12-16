@@ -141,4 +141,10 @@ dist
 # SvelteKit build / generate output
 .svelte-kit
 
+# Throwaway verification harness
+.tmp/
+
+# Local secrets (API keys)
+.secrets/
+
 # End of https://www.toptal.com/developers/gitignore/api/node

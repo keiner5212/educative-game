@@ -1,0 +1,65 @@
+@import url("./fonts.css");
+@import url("./tokens.css");
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+	background: var(--ink);
+	color: var(--text);
+	font-family: var(--font-pixel);
+	font-size: 18px;
+	line-height: 1.35;
+	-webkit-font-smoothing: none;
+	user-select: none;
+}
+
+body {
+	display: grid;
+	place-items: center;
+}
+
+#game-root {
+	position: fixed;
+	inset: 0;
+	z-index: 1;
+}
+
+#game-root canvas {
+	display: block;
+	width: 100vw;
+	height: 100vh;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+}
+
+#ui-root {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	pointer-events: none;
+}
+
+#ui-root > * {
+	pointer-events: auto;
+}
+
+.hidden {
+	display: none !important;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+}
