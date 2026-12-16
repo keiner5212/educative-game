@@ -211,6 +211,7 @@ export class PlayerActor extends Actor {
 	charge = 0;
 
 	private cooldown = 0;
+	private rising = false;
 
 	control(delta: number, context: ActorContext): void {
 		const axis = context.input.horizontalAxis;
@@ -233,9 +234,12 @@ export class PlayerActor extends Actor {
 			this.velocityX = approach(this.velocityX, 0, friction * delta);
 		}
 
-		if (context.input.consumePressed(JUMP_KEYS)) {
-			this.jumpBufferTime = Physics.JUMP_BUFFER_TIME;
-		}
+		// The edges are read every frame, so a key released while standing
+		// never stays in the queue and cuts the next jump.
+		const pressed = context.input.consumePressed(JUMP_KEYS);
+		const released = context.input.consumeReleased(JUMP_KEYS);
+
+		if (pressed) this.jumpBufferTime = Physics.JUMP_BUFFER_TIME;
 		this.jumpBufferTime = Math.max(0, this.jumpBufferTime - delta);
 		this.coyoteTime = this.grounded
 			? Physics.COYOTE_TIME
@@ -246,12 +250,15 @@ export class PlayerActor extends Actor {
 			this.grounded = false;
 			this.coyoteTime = 0;
 			this.jumpBufferTime = 0;
+			this.rising = true;
 			context.onJump(this);
+		} else if (this.rising && released && this.velocityY < -Physics.JUMP_CUT_SPEED) {
+			// The key was let go while going up: the jump keeps a short hop.
+			this.velocityY = -Physics.JUMP_CUT_SPEED;
+			this.rising = false;
 		}
 
-		if (this.velocityY < 0 && context.input.consumeReleased(JUMP_KEYS)) {
-			this.velocityY *= Physics.JUMP_CUT_FACTOR;
-		}
+		if (this.velocityY >= 0) this.rising = false;
 
 		this.updateBow(delta, context);
 	}

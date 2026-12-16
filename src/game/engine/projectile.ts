@@ -31,12 +31,13 @@ export class Arrow {
 		this.sprite.height = 24;
 
 		const speed = Physics.ARROW_SPEED * options.power;
+		const angle = Physics.ARROW_ANGLE;
 		this.x = options.x;
 		this.y = options.y;
 		this.previousX = options.x;
 		this.previousY = options.y;
-		this.velocityX = speed * options.direction * 0.92;
-		this.velocityY = -speed * 0.22;
+		this.velocityX = Math.cos(angle) * speed * options.direction;
+		this.velocityY = -Math.sin(angle) * speed;
 
 		this.sprite.x = options.x;
 		this.sprite.y = options.y;
@@ -89,15 +90,16 @@ export class TrajectoryPreview {
 		graphics.clear();
 
 		const speed = Physics.ARROW_SPEED * power;
+		const angle = Physics.ARROW_ANGLE;
 		let x = originX;
 		let y = originY;
-		const vx = speed * direction * 0.92;
-		let vy = -speed * 0.22;
+		const vx = Math.cos(angle) * speed * direction;
+		let vy = -Math.sin(angle) * speed;
 
 		const step = 1 / 60;
 		let alpha = 0.9;
 
-		for (let index = 0; index < 60; index++) {
+		for (let index = 0; index < 90; index++) {
 			vy += Physics.ARROW_GRAVITY * step;
 			x += vx * step;
 			y += vy * step;

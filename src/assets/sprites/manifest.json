@@ -66,42 +66,35 @@
 		"width": 48,
 		"height": 48,
 		"feet": 0.917,
-		"artWidth": 28,
+		"artWidth": 32,
 		"artHeight": 40
 	},
 	"player/walk-1": {
 		"width": 48,
 		"height": 48,
 		"feet": 0.917,
-		"artWidth": 28,
+		"artWidth": 31,
 		"artHeight": 40
 	},
 	"player/walk-2": {
 		"width": 48,
 		"height": 48,
 		"feet": 0.917,
-		"artWidth": 28,
+		"artWidth": 32,
 		"artHeight": 40
-	},
-	"player/walk-3": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 28,
-		"artHeight": 37
 	},
 	"player/jump": {
 		"width": 48,
 		"height": 48,
 		"feet": 0.917,
-		"artWidth": 28,
-		"artHeight": 40
+		"artWidth": 32,
+		"artHeight": 38
 	},
 	"player/fall": {
 		"width": 48,
 		"height": 48,
 		"feet": 0.917,
-		"artWidth": 28,
+		"artWidth": 32,
 		"artHeight": 38
 	},
 	"enemies/slime-idle-1": {
@@ -188,48 +181,6 @@
 		"artWidth": 35,
 		"artHeight": 30
 	},
-	"npcs/angela-1": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 31,
-		"artHeight": 38
-	},
-	"npcs/angela-2": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 31,
-		"artHeight": 38
-	},
-	"npcs/angela-3": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 31,
-		"artHeight": 38
-	},
-	"npcs/angela-4": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 31,
-		"artHeight": 38
-	},
-	"npcs/angela-5": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 31,
-		"artHeight": 38
-	},
-	"npcs/angela-6": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 31,
-		"artHeight": 38
-	},
 	"npcs/conde-1": {
 		"width": 48,
 		"height": 48,
@@ -263,13 +214,6 @@
 		"height": 48,
 		"feet": 0.917,
 		"artWidth": 31,
-		"artHeight": 42
-	},
-	"npcs/conde-6": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 29,
 		"artHeight": 42
 	},
 	"enemies/alien-1-a": {
@@ -307,13 +251,6 @@
 		"artWidth": 22,
 		"artHeight": 22
 	},
-	"enemies/alien-1-f": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 26,
-		"artHeight": 22
-	},
 	"enemies/alien-2-a": {
 		"width": 48,
 		"height": 48,
@@ -343,13 +280,6 @@
 		"artHeight": 22
 	},
 	"enemies/alien-2-e": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 19,
-		"artHeight": 22
-	},
-	"enemies/alien-2-f": {
 		"width": 48,
 		"height": 48,
 		"feet": 0.917,
@@ -391,13 +321,6 @@
 		"artWidth": 19,
 		"artHeight": 22
 	},
-	"enemies/alien-3-f": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 21,
-		"artHeight": 22
-	},
 	"enemies/alien-4-a": {
 		"width": 48,
 		"height": 48,
@@ -433,13 +356,6 @@
 		"artWidth": 17,
 		"artHeight": 21
 	},
-	"enemies/alien-4-f": {
-		"width": 48,
-		"height": 48,
-		"feet": 0.917,
-		"artWidth": 20,
-		"artHeight": 21
-	},
 	"items/star": {
 		"width": 32,
 		"height": 32,
@@ -453,5 +369,12 @@
 		"feet": 0.906,
 		"artWidth": 28,
 		"artHeight": 22
+	},
+	"player/idle-2": {
+		"width": 48,
+		"height": 48,
+		"feet": 0.917,
+		"artWidth": 31,
+		"artHeight": 40
 	}
 }

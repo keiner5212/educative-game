@@ -144,6 +144,13 @@ dist
 # Throwaway verification harness
 .tmp/
 
+# Generated art: the frames are rebuilt from the concept sheets
+art/sprites/png/
+art/sprites/svg/
+art/sprites/fallback/
+art/sprites/contact-sheet.png
+art/sprites/review.png
+
 # Local secrets (API keys)
 .secrets/
 

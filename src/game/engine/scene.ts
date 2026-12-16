@@ -45,7 +45,7 @@ export function buildLevelScene(
 	stage.addChild(world);
 	app.stage.addChild(stage);
 
-	drawBackdrop(backdrop, view, level.width);
+	drawBackdrop(backdrop, view, level.width, (level.id - 1) % backgrounds.length);
 	const backdropSprites = backdrop.children as Sprite[];
 	let frames = 0;
 
@@ -142,8 +142,13 @@ export function buildLevelScene(
 	};
 }
 
-function drawBackdrop(container: Container, view: View, levelWidth: number): void {
-	const texture = Assets.get<Texture>(backgrounds[2]);
+function drawBackdrop(
+	container: Container,
+	view: View,
+	levelWidth: number,
+	background: number
+): void {
+	const texture = Assets.get<Texture>(backgrounds[background % backgrounds.length]);
 	const scale = view.height / texture.orig.height;
 	const tileWidth = texture.orig.width * scale;
 	const total = Math.ceil(levelWidth * 0.35 + view.width);

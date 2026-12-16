@@ -124,7 +124,8 @@ const CHARACTER_SPRITES = [
 	["npcs/conde-4", conde(CONDE_IDLE[3])],
 ];
 
-const jobs = process.argv.includes("--characters")
+const withCharacters = process.argv.includes("--characters");
+const jobs = withCharacters
 	? [...ITEM_SPRITES, ...CHARACTER_SPRITES]
 	: ITEM_SPRITES;
 
@@ -137,6 +138,11 @@ const manifest = existsSync(manifestPath)
 	? JSON.parse(readFileSync(manifestPath, "utf8"))
 	: {};
 
+// The hand drawn characters are a fallback: they go to their own folder so
+// they never replace the frames that come from the concept sheets.
+const fallbackDir = join(artDir, "sprites", "fallback");
+if (withCharacters) mkdirSync(fallbackDir, { recursive: true });
+
 for (const [name, svg] of jobs) {
 	const markup = svg.toSvg();
 	const safeName = name.replaceAll("/", "-");
@@ -145,7 +151,12 @@ for (const [name, svg] of jobs) {
 	const png = postProcess(rasterize(markup));
 
 	writePng(png, join(pngDir, `${safeName}.png`));
-	writePng(png, join(assetRoot, "sprites", `${name}.png`));
+	writePng(
+		png,
+		withCharacters
+			? join(fallbackDir, `${safeName}.png`)
+			: join(assetRoot, "sprites", `${name}.png`)
+	);
 
 	manifest[name] = measure(png);
 	sheetEntries.push({ name, png });

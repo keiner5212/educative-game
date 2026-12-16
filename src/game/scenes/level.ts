@@ -44,6 +44,7 @@ export interface LevelRun {
 
 const PLAYER_SPAWN_X = 140;
 const SPRITE_SIZE = 96;
+const BOSS_SIZE = 112;
 
 interface PickupView {
 	sprite: Sprite;
@@ -274,7 +275,7 @@ export class LevelRunner {
 		if (this.level.boss) {
 			const boss = this.level.boss;
 			this.spawnEnemy(
-				"eye",
+				"conde",
 				0,
 				boss.x,
 				{
@@ -292,7 +293,7 @@ export class LevelRunner {
 	}
 
 	private spawnEnemy(
-		kind: "slime" | "eye" | "alien",
+		kind: "slime" | "eye" | "alien" | "conde",
 		variant: number,
 		x: number,
 		behavior: EnemyBehavior,
@@ -307,9 +308,11 @@ export class LevelRunner {
 				? "enemies/slime-idle-1"
 				: kind === "eye"
 					? "enemies/eye-1"
-					: `enemies/alien-${variant + 1}-a`;
+					: kind === "conde"
+						? "npcs/conde-1"
+						: `enemies/alien-${variant + 1}-a`;
 		const metrics = spriteMetrics(metricsName);
-		const displaySize = isBoss ? 128 : SPRITE_SIZE;
+		const displaySize = isBoss ? BOSS_SIZE : SPRITE_SIZE;
 
 		const sprite = new Sprite(Assets.get<Texture>(frames.idle[0]));
 		sprite.scale.set(displaySize / metrics.width);
@@ -552,10 +555,22 @@ export class LevelRunner {
 		uiRoot().append(card);
 
 		await new Promise<void>((resolve) => {
-			start.addEventListener("click", () => {
+			const begin = () => {
+				window.removeEventListener("keydown", onKey, true);
 				card.remove();
 				resolve();
-			});
+			};
+
+			const onKey = (event: KeyboardEvent) => {
+				if (event.key !== " " && event.key !== "Enter") return;
+				if (event.repeat) return;
+				event.preventDefault();
+				event.stopPropagation();
+				begin();
+			};
+
+			start.addEventListener("click", begin);
+			window.addEventListener("keydown", onKey, true);
 		});
 
 		await story(levelStories[this.level.id]?.intro ?? [], this.save.hero);

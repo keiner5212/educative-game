@@ -3,7 +3,6 @@ import { Assets } from "pixi.js";
 import { AnimationClip, createClip, tileBand } from "./animation";
 import {
 	enemyFrames,
-	npcFrames,
 	playerFrames,
 	worldTiles,
 } from "./assets";
@@ -46,7 +45,7 @@ export const playerClips = (): Record<string, AnimationClip> => ({
 });
 
 export const enemyClips = (
-	kind: "slime" | "eye" | "alien",
+	kind: "slime" | "eye" | "alien" | "conde",
 	variant = 0
 ): Record<string, AnimationClip> => {
 	const frames =
@@ -58,9 +57,6 @@ export const enemyClips = (
 		fall: createClip(frames.fall, 1, false),
 	};
 };
-
-export const npcClips = (kind: "angela" | "conde"): AnimationClip =>
-	createClip(npcFrames[kind], 5);
 
 /** Draws a ground band plus the earth under it. */
 export function drawGround(

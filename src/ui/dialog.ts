@@ -65,6 +65,7 @@ export function showDialog(options: DialogOptions): Promise<string> {
 		root.append(dialog);
 
 		const close = (value: string) => {
+			window.removeEventListener("keydown", onKey, true);
 			dialog.remove();
 			resolve(value);
 		};
@@ -97,6 +98,25 @@ export function showDialog(options: DialogOptions): Promise<string> {
 			textNode.textContent = options.text.slice(0, index);
 			if (index >= options.text.length) finishTyping();
 		}, TYPE_SPEED);
+
+		// Space finishes the text and then skips the line. The capture phase
+		// keeps the key away from the game input, so the hero does not jump.
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key !== " " && event.key !== "Enter") return;
+			if (event.repeat) return;
+
+			event.preventDefault();
+			event.stopPropagation();
+
+			if (!finished) {
+				finishTyping();
+				return;
+			}
+
+			const action = options.actions?.[0];
+			close(action?.value ?? action?.label ?? "");
+		};
+		window.addEventListener("keydown", onKey, true);
 
 		dialog.addEventListener("click", (event) => {
 			if ((event.target as HTMLElement).closest("button")) return;

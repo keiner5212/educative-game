@@ -142,7 +142,7 @@ export const levels: LevelDefinition[] = [
 		],
 		stars: [
 			{ x: 1180, dy: 140 },
-			{ x: 920, dy: 50 },
+			{ x: 860, dy: 120 },
 			{ x: 1980, dy: 170 },
 		],
 		diamonds: [
@@ -151,7 +151,7 @@ export const levels: LevelDefinition[] = [
 			{ x: 2150, dy: 60 },
 		],
 		enemies: [{ kind: "eye", x: 1700, from: 1550, to: 2150 }],
-		targets: [{ id: "target-2", x: 2080, dy: 190, opens: "door-2" }],
+		targets: [{ id: "target-2", x: 2080, dy: 150, opens: "door-2" }],
 		doors: [{ id: "door-2", x: 2320 }],
 		bow: true,
 		exit: { x: 2680, dy: 40 },
@@ -234,7 +234,7 @@ export const levels: LevelDefinition[] = [
 			{ kind: "alien", x: 1300, from: 1000, to: 1650, variant: 3 },
 			{ kind: "eye", x: 2200, from: 1900, to: 2450 },
 		],
-		targets: [{ id: "target-3", x: 2560, dy: 300, opens: "door-3" }],
+		targets: [{ id: "target-3", x: 2560, dy: 270, opens: "door-3" }],
 		doors: [{ id: "door-3", x: 2760 }],
 		bow: true,
 		exit: { x: 2920, dy: 40 },
@@ -299,7 +299,7 @@ export const levels: LevelDefinition[] = [
 			{ x: 720, dy: 80, width: 150 },
 			{ x: 1150, dy: 120, width: 160 },
 			{ x: 1520, dy: 90, width: 160, move: { range: 120, speed: 75 } },
-			{ x: 1900, dy: 130, width: 170 },
+			{ x: 1900, dy: 120, width: 170 },
 			{ x: 2320, dy: 80, width: 150 },
 		],
 		coins: [

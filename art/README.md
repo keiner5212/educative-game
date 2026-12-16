@@ -1,55 +1,59 @@
 # Art pipeline
 
-The in-game sprites are generated from source, never hand edited. Two stages
-run in Docker:
+The in-game sprites are generated from source, never hand edited.
 
-1. **Concept art** (`docker/Dockerfile.concepts`): a small diffusion model
-   (`stabilityai/sd-turbo`) renders 512x512 concept sheets on the GPU. The
-   concepts fix the silhouette, the costume and the palette of every character.
-2. **Sprites** (`docker/Dockerfile.sprites`): every frame is authored as SVG
-   (`tools/characters.mjs`), rasterised at the sprite size with `crispEdges`,
-   quantised to the shared palette and given a one pixel outline.
+1. **Concept sheets** (`tools/generate-minimax.mjs`): a text to image model
+   (`MiniMax-H3-Image`) renders the sprite sheets (3x2 panels of the same
+   character on a flat chroma key background) and the portrait plates. The
+   sheets fix the silhouette, the costume and the palette of every character.
+2. **Sprites** (`tools/process-sprite-sheet.mjs`): every panel is cut, despilled
+   and scaled into a 48x48 frame, and the manifest records the real bounds of
+   the art.
+3. **Portraits** (`tools/process-cutouts.mjs`): the chroma key of the portrait
+   plates is matted, despilled and cropped into a transparent 512x512 image.
+4. **Items** (`tools/build-sprites.mjs`): the coins, the gems, the stars and the
+   rest are authored as SVG, rasterised, quantised to the shared palette and
+   given a one pixel outline.
 
-## Regenerate the concepts
+## Regenerate the concept sheets
 
 ```sh
-cd art
-docker build -f docker/Dockerfile.concepts -t educative-art-concepts .
-docker run --rm --gpus all -v "$PWD/concepts:/out" educative-art-concepts
+# The key lives in .secrets/minimax.env and is gitignored
+node art/tools/generate-minimax.mjs                 # every sheet
+node art/tools/generate-minimax.mjs sprite-david    # only one
 ```
 
-The output lands in `art/concepts/`.
+The output lands in `art/concepts/minimax/`.
 
 ## Regenerate the sprites
 
 ```sh
-cd art
-docker build -f docker/Dockerfile.sprites -t educative-art-sprites .
-cd ..
-docker run --rm \
-  -v "$PWD/art:/workspace/art" \
-  -v "$PWD/src/assets/img:/out" \
-  educative-art-sprites
+cd art/tools
+node process-sprite-sheet.mjs sprite-david player idle-1,walk-1,walk-2,walk-3,jump,fall 40
 ```
 
-This writes:
+The arguments are the sheet, the folder inside `src/assets/sprites`, the frame
+names and the height of the character inside the 48x48 frame. The manifest is
+updated with the bounds of the art.
 
-- `art/sprites/svg/<frame>.svg` - the vector source of every frame.
-- `art/sprites/png/<frame>.png` - the rendered frame.
-- `art/sprites/contact-sheet.png` - every frame on a checkerboard for review.
-- `src/assets/img/**` - the files the game loads, replacing the previous ones.
+## Regenerate the portraits
 
-## Working without Docker
+```sh
+cd art/tools
+node process-cutouts.mjs
+```
+
+## Working without an image model
 
 ```sh
 cd art/tools
 npm install
-node build-sprites.mjs
-node review.mjs david-idle-1 david-walk-1 slime-idle-1 ojo-1
+node build-sprites.mjs            # items
+node build-sprites.mjs --characters   # hand drawn fallback frames
 ```
 
-`review.mjs` writes a zoomed sheet to `art/sprites/review.png` so single
-frames can be inspected.
+The generated frames, the SVG sources and the review sheets are ignored by git,
+only the files that the game loads are tracked.
 
 ## Palette
 
