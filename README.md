@@ -24,7 +24,6 @@ browser does not expose it. The active renderer is written to the canvas as
 | --- | --- |
 | Move | `A` / `D` or arrow keys |
 | Jump | `W`, `Space` or `ArrowUp` |
-| Bow | `K`, `X` or `J`, hold to charge |
 | Skip a dialogue | `Space` or `Enter` |
 
 Holding the jump key longer jumps higher: a tap is a short hop of about 45 px
@@ -33,10 +32,9 @@ frames after leaving a ledge.
 
 The numbers of the jump live in `src/game/engine/tuning.ts`, and every level is
 built from them: the platform steps are 80 px, the pits are at most 170 px wide
-and every enemy is shorter than the jump, so a jump always lands. The arrow
-follows a fixed 30 degree arc whose preview shows where it lands, and the wall
-targets are placed at the height that arc crosses from the ground in front of
-them.
+and every enemy is shorter than the jump, so a jump always lands. The doors of
+stone open when the hero steps on the button that stands on the platform of the
+door, and the Count takes three stompings on the head to give up.
 
 ## Engine
 
@@ -57,8 +55,13 @@ same physics on a 60 Hz and a 144 Hz display.
 
 Feel constants live in `src/game/engine/tuning.ts`. Speeds are pixels per
 second and times are seconds, so the numbers are comparable with each other.
-The interface lives in `src/ui` and the content (levels, riddles, story) in
-`src/game/content`.
+The interface lives in `src/ui` and the content (levels, riddles, story,
+clothes) in `src/game/content`.
+
+The dialogues are a visual novel: the characters stand in the scenario facing
+the player and the text box sits at the bottom of the screen. The jacket of the
+hero is a layer of its own, so the shop can paint it with the colour of the
+clothes that were bought.
 
 ## Deploy
 

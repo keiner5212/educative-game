@@ -90,7 +90,7 @@ export function buildLevelScene(
 		const holder = new Container();
 		tileBand(holder, worldTiles.platform, {
 			x: 0,
-			y: -18,
+			y: 0,
 			width: platform.width,
 			scale: Layout.TILE_SCALE,
 		});

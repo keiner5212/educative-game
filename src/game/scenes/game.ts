@@ -5,6 +5,7 @@ import { createApp } from "../engine/app";
 import { levels } from "../content/levels";
 import type { LevelDefinition } from "../content/levels";
 import { ending, prologue } from "../content/story";
+import { outfitOf } from "../content/outfits";
 import { LevelRunner } from "./level";
 import { askName, story } from "../../ui/dialog";
 import { showLevelSelect } from "../../ui/levels";
@@ -53,7 +54,7 @@ export async function startGame(): Promise<void> {
 	}
 
 	if (!save.seenIntro) {
-		await story(prologue, save.hero);
+		await story(prologue, save.hero, { outfit: outfitOf(save.outfit) });
 		save.seenIntro = true;
 		writeSave(save);
 	}
@@ -82,6 +83,7 @@ async function playLevels(app: Application, save: SaveData): Promise<void> {
 			if (run.status === "quit") break;
 
 			save.diamonds += run.diamonds;
+			save.coins += run.coins;
 			const newStars = recordRun(save, level.id, run.stars);
 			writeSave(save);
 
@@ -106,7 +108,7 @@ async function playLevels(app: Application, save: SaveData): Promise<void> {
 		if (save.stars[last.id] && !save.seenEnding) {
 			save.seenEnding = true;
 			writeSave(save);
-			await story(ending, save.hero);
+			await story(ending, save.hero, { outfit: outfitOf(save.outfit) });
 		}
 	}
 }

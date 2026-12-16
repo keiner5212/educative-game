@@ -20,13 +20,6 @@
 		"artWidth": 22,
 		"artHeight": 25
 	},
-	"items/arrow": {
-		"width": 32,
-		"height": 16,
-		"feet": 0.813,
-		"artWidth": 29,
-		"artHeight": 10
-	},
 	"items/door": {
 		"width": 32,
 		"height": 64,
@@ -80,7 +73,7 @@
 		"width": 48,
 		"height": 48,
 		"feet": 0.917,
-		"artWidth": 32,
+		"artWidth": 31,
 		"artHeight": 40
 	},
 	"player/jump": {
@@ -374,7 +367,56 @@
 		"width": 48,
 		"height": 48,
 		"feet": 0.917,
-		"artWidth": 31,
+		"artWidth": 32,
+		"artHeight": 38
+	},
+	"player/walk-3": {
+		"width": 48,
+		"height": 48,
+		"feet": 0.917,
+		"artWidth": 32,
 		"artHeight": 40
+	},
+	"npcs/angela-1": {
+		"width": 48,
+		"height": 48,
+		"feet": 0.917,
+		"artWidth": 22,
+		"artHeight": 40
+	},
+	"npcs/angela-2": {
+		"width": 48,
+		"height": 48,
+		"feet": 0.917,
+		"artWidth": 22,
+		"artHeight": 40
+	},
+	"npcs/angela-3": {
+		"width": 48,
+		"height": 48,
+		"feet": 0.917,
+		"artWidth": 23,
+		"artHeight": 39
+	},
+	"npcs/angela-4": {
+		"width": 48,
+		"height": 48,
+		"feet": 0.917,
+		"artWidth": 23,
+		"artHeight": 39
+	},
+	"npcs/angela-5": {
+		"width": 48,
+		"height": 48,
+		"feet": 0.917,
+		"artWidth": 24,
+		"artHeight": 32
+	},
+	"npcs/angela-6": {
+		"width": 48,
+		"height": 48,
+		"feet": 0.917,
+		"artWidth": 22,
+		"artHeight": 34
 	}
 }

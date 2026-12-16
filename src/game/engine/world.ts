@@ -7,7 +7,6 @@ import {
 	PlayerActor,
 } from "./actor";
 import { Input } from "./input";
-import { Arrow } from "./projectile";
 import { Physics } from "./tuning";
 import { actorBox, boxesOverlap, Box } from "./utils";
 
@@ -19,7 +18,6 @@ export interface WorldOptions {
 	groundY: number;
 	killLine: number;
 	onJump?: (player: PlayerActor) => void;
-	onShoot?: (player: PlayerActor, power: number) => void;
 	onPickup?: (pickup: Pickup) => void;
 	onSwitchActivated?: (target: Switch) => void;
 	onPlayerHit?: (enemy: EnemyActor) => void;
@@ -54,7 +52,6 @@ export interface Door {
  */
 export class World {
 	readonly actors: Actor[] = [];
-	readonly arrows: Arrow[] = [];
 	readonly pickups: Pickup[] = [];
 	readonly switches: Switch[] = [];
 	readonly doors: Door[] = [];
@@ -81,10 +78,6 @@ export class World {
 			right: options.levelWidth,
 			player: null,
 			onJump: (player) => options.onJump?.(player),
-			onShoot: (player, power) => {
-				options.onShoot?.(player, power);
-				this.spawnArrow(player, power);
-			},
 		};
 
 		app.ticker.add(this.update);
@@ -121,17 +114,6 @@ export class World {
 		this.app.ticker.remove(this.update);
 	}
 
-	private spawnArrow(player: PlayerActor, power: number): void {
-		const originY = player.y - player.height * 0.62;
-		const arrow = new Arrow({
-			x: player.x + player.facing * (player.width / 2 + 10),
-			y: originY,
-			direction: player.facing,
-			power,
-		});
-		this.arrows.push(arrow);
-	}
-
 	private readonly update = (ticker: Ticker): void => {
 		const delta = Math.min(
 			ticker.deltaMS / 1000,
@@ -146,7 +128,6 @@ export class World {
 
 		const alpha = this.accumulator / Physics.FIXED_STEP;
 		for (const actor of this.actors) actor.render(alpha);
-		for (const arrow of this.arrows) arrow.render(alpha);
 	};
 
 	private step(delta: number): void {
@@ -157,7 +138,6 @@ export class World {
 			actor.step(delta, this.context);
 		}
 
-		this.stepArrows(delta);
 		this.resolveDoors();
 		this.resolveContacts();
 		this.resolvePickups();
@@ -191,42 +171,6 @@ export class World {
 			platform.velocityX = axis === "x" ? (next - position) / delta : 0;
 			platform.velocityY = axis === "y" ? (next - position) / delta : 0;
 		}
-	}
-
-	private stepArrows(delta: number): void {
-		for (const arrow of this.arrows) {
-			arrow.step(delta, this.options.groundY);
-
-			if (arrow.stuck || arrow.dead) continue;
-
-			for (const actor of this.actors) {
-				if (!(actor instanceof EnemyActor) || actor.defeated) continue;
-				if (!boxesOverlap(this.arrowBox(arrow), actorBox(actor))) continue;
-
-				arrow.dead = true;
-				if (actor.takeHit()) {
-					actor.defeated = true;
-					this.options.onEnemyDefeated?.(actor);
-				}
-				break;
-			}
-
-			if (arrow.dead) continue;
-
-			for (const target of this.switches) {
-				if (target.active) continue;
-				if (!boxesOverlap(this.arrowBox(arrow), target.box)) continue;
-
-				arrow.dead = true;
-				target.active = true;
-				this.options.onSwitchActivated?.(target);
-				break;
-			}
-		}
-	}
-
-	private arrowBox(arrow: Arrow): Box {
-		return { x: arrow.x - 14, y: arrow.y - 6, width: 28, height: 12 };
 	}
 
 	private resolveDoors(): void {
@@ -264,8 +208,14 @@ export class World {
 				player.velocityY > 0 &&
 				playerFeet <= enemyTop + 14
 			) {
-				actor.defeated = true;
-				this.options.onEnemyDefeated?.(actor);
+				if (actor.takeHit()) {
+					actor.defeated = true;
+					this.options.onEnemyDefeated?.(actor);
+				} else {
+					// The count survives the stomp: the hero bounces and tries again.
+					player.velocityY = -Physics.JUMP_SPEED * 0.6;
+					player.grounded = false;
+				}
 			} else {
 				this.options.onPlayerHit?.(actor);
 			}

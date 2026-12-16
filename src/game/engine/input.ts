@@ -1,7 +1,6 @@
 const LEFT_KEYS = ["arrowleft", "a"];
 const RIGHT_KEYS = ["arrowright", "d"];
 export const JUMP_KEYS = ["arrowup", "w", " "];
-export const SHOOT_KEYS = ["k", "x", "j"];
 
 export class Input {
 	private readonly held = new Set<string>();

@@ -4,16 +4,13 @@
    Run: pnpm check:levels
 */
 
-import { levels } from "../src/game/content/levels.ts";
+import { levels, surfaceHeight } from "../src/game/content/levels.ts";
 import {
 	JUMP_DISTANCE,
 	JUMP_REACH,
-	Physics,
 } from "../src/game/engine/tuning.ts";
 
 const PLAYER_HEIGHT = 80;
-const BOW_HEIGHT = 50;
-const TARGET_BOX = 56;
 const STOMP_TOLERANCE = 14;
 const ENEMY_HEIGHTS: Record<string, number> = {
 	slime: 50,
@@ -49,7 +46,7 @@ function surfacesOf(level: (typeof levels)[number]): Surface[] {
 
 /** The surfaces the hero can get to, jumping from the ground. */
 function reachable(surfaces: Surface[]): Set<Surface> {
-	const found = new Set<Surface>();
+	const found = new Set < Surface > ();
 	const queue: Surface[] = [];
 
 	for (const surface of surfaces) {
@@ -71,20 +68,6 @@ function reachable(surfaces: Surface[]): Set<Surface> {
 	}
 
 	return found;
-}
-
-/** Height of the arrow over the ground at a distance, with the full charge. */
-function arrowHeight(distance: number, from = 0): number {
-	const speed = Physics.ARROW_SPEED;
-	const angle = Physics.ARROW_ANGLE;
-	const vx = Math.cos(angle) * speed;
-	const vy = Math.sin(angle) * speed;
-	return (
-		from +
-		BOW_HEIGHT +
-		(vy / vx) * distance -
-		(Physics.ARROW_GRAVITY * distance * distance) / (2 * vx * vx)
-	);
 }
 
 let problems = 0;
@@ -139,23 +122,18 @@ for (const level of levels) {
 	}
 
 	for (const target of level.targets ?? []) {
-		// The hero can stand anywhere on a surface, so every distance from the
-		// target to the surface is a possible shot.
-		let hit = false;
-		for (const surface of found) {
-			for (let gap = 0; gap <= 700 && !hit; gap += 5) {
-				const from = target.x - gap;
-				if (from < surface.x1 || from > surface.x2) continue;
-				if (Math.abs(arrowHeight(gap, surface.height) - target.dy) <= TARGET_BOX / 2) {
-					hit = true;
-				}
-			}
-		}
-		if (hit) continue;
+		// A button stands on the surface under it, so that surface has to be
+		// reachable on foot.
+		const height = surfaceHeight(level, target.x);
+		const surface = surfaces.find(
+			(entry) =>
+				entry.height === height &&
+				target.x >= entry.x1 &&
+				target.x <= entry.x2
+		);
+		if (surface && found.has(surface)) continue;
 		console.log(
-			`level ${level.id}: the target at ${target.x},${target.dy} cannot be hit (the arrow peaks at ${Math.round(
-				arrowHeight(400)
-			)}px around 400px)`
+			`level ${level.id}: the button at ${target.x} does not stand on a reachable surface`
 		);
 		problems += 1;
 	}

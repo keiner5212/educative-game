@@ -1,6 +1,6 @@
 import { Sprite } from "pixi.js";
 import { AnimationClip, AnimationPlayer } from "./animation";
-import { Input, JUMP_KEYS, SHOOT_KEYS } from "./input";
+import { Input, JUMP_KEYS } from "./input";
 import { Physics } from "./tuning";
 import { approach } from "./utils";
 
@@ -31,7 +31,6 @@ export interface ActorContext {
 	readonly right: number;
 	player: PlayerActor | null;
 	readonly onJump: (player: PlayerActor) => void;
-	readonly onShoot: (player: PlayerActor, power: number) => void;
 }
 
 export type ActorState = "idle" | "run" | "jump" | "fall";
@@ -50,6 +49,8 @@ export abstract class Actor {
 	readonly clips: ActorClips;
 	readonly width: number;
 	readonly height: number;
+	/** The jacket of the hero, painted over the body. */
+	readonly costume: Sprite | null;
 
 	x: number;
 	y: number;
@@ -75,7 +76,8 @@ export abstract class Actor {
 		clips: ActorClips,
 		options: ActorOptions,
 		x: number,
-		y: number
+		y: number,
+		costume?: Sprite
 	) {
 		this.sprite = sprite;
 		this.clips = clips;
@@ -90,6 +92,12 @@ export abstract class Actor {
 		sprite.x = x;
 		sprite.y = y;
 		this.baseScale = Math.abs(sprite.scale.x);
+
+		this.costume = costume ?? null;
+		if (this.costume) {
+			this.costume.anchor.set(0.5, options.feet);
+			sprite.addChild(this.costume);
+		}
 	}
 
 	abstract control(delta: number, context: ActorContext): void;
@@ -201,16 +209,11 @@ export abstract class Actor {
 		const clip = this.clips[this.state] ?? this.clips.idle;
 		if (!clip) return;
 		this.player.setClip(clip);
-		this.player.update(delta, this.sprite);
+		this.player.update(delta, this.sprite, this.costume ?? undefined);
 	}
 }
 
 export class PlayerActor extends Actor {
-	hasBow = false;
-	isCharging = false;
-	charge = 0;
-
-	private cooldown = 0;
 	private rising = false;
 
 	control(delta: number, context: ActorContext): void {
@@ -259,29 +262,6 @@ export class PlayerActor extends Actor {
 		}
 
 		if (this.velocityY >= 0) this.rising = false;
-
-		this.updateBow(delta, context);
-	}
-
-	private updateBow(delta: number, context: ActorContext): void {
-		this.cooldown = Math.max(0, this.cooldown - delta);
-		if (!this.hasBow) return;
-
-		if (context.input.consumePressed(SHOOT_KEYS)) {
-			this.isCharging = true;
-			this.charge = Physics.ARROW_MIN_POWER;
-		}
-
-		if (!this.isCharging) return;
-
-		this.charge = Math.min(1, this.charge + delta / Physics.ARROW_CHARGE_TIME);
-
-		if (context.input.consumeReleased(SHOOT_KEYS)) {
-			context.onShoot(this, this.charge);
-			this.isCharging = false;
-			this.charge = 0;
-			this.cooldown = Physics.ARROW_COOLDOWN;
-		}
 	}
 }
 

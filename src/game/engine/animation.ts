@@ -4,17 +4,21 @@ export interface AnimationClip {
 	readonly frames: readonly Texture[];
 	readonly framesPerSecond: number;
 	readonly loop: boolean;
+	/** The jacket of the hero, drawn over the body with the colour of the outfit. */
+	readonly costumeFrames?: readonly Texture[];
 }
 
 export function createClip(
 	urls: readonly string[],
 	framesPerSecond: number,
-	loop = true
+	loop = true,
+	costumeUrls?: readonly string[]
 ): AnimationClip {
 	return {
 		frames: urls.map((url) => Assets.get<Texture>(url)),
 		framesPerSecond,
 		loop,
+		costumeFrames: costumeUrls?.map((url) => Assets.get<Texture>(url)),
 	};
 }
 
@@ -22,7 +26,7 @@ export class AnimationPlayer {
 	private frameIndex = 0;
 	private elapsed = 0;
 
-	constructor(private clip: AnimationClip) {}
+	constructor(private clip: AnimationClip) { }
 
 	setClip(clip: AnimationClip): void {
 		if (clip === this.clip) return;
@@ -35,7 +39,7 @@ export class AnimationPlayer {
 		this.elapsed = 0;
 	}
 
-	update(deltaSeconds: number, sprite: Sprite): void {
+	update(deltaSeconds: number, sprite: Sprite, costume?: Sprite): void {
 		const frames = this.clip.frames;
 		if (frames.length === 0) return;
 
@@ -55,6 +59,11 @@ export class AnimationPlayer {
 
 		const texture = frames[this.frameIndex];
 		if (sprite.texture !== texture) sprite.texture = texture;
+
+		const costumeTexture = this.clip.costumeFrames?.[this.frameIndex];
+		if (costume && costumeTexture && costume.texture !== costumeTexture) {
+			costume.texture = costumeTexture;
+		}
 	}
 }
 

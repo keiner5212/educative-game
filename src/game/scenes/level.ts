@@ -7,10 +7,15 @@ import {
 	PlayerActor,
 } from "../engine/actor";
 import { createClip } from "../engine/animation";
-import { enemyFrames, itemFrames, playerFrames } from "../engine/assets";
+import {
+	backgrounds,
+	enemyFrames,
+	itemFrames,
+	playerFrames,
+	playerShirtFrames,
+} from "../engine/assets";
 import { Camera } from "../engine/camera";
 import { Input } from "../engine/input";
-import { TrajectoryPreview } from "../engine/projectile";
 import {
 	buildLevelScene,
 	createExitSprite,
@@ -22,7 +27,8 @@ import { enemyClips, spriteMetrics } from "../engine/sprites";
 import { Animation, Gameplay, Layout, Physics } from "../engine/tuning";
 import { actorBox, boxesOverlap, Box, wait } from "../engine/utils";
 import { Pickup, PickupKind, Switch, World } from "../engine/world";
-import { levelStories } from "../content/levels";
+import { levelStories, surfaceHeight } from "../content/levels";
+import { outfitOf } from "../content/outfits";
 import type { LevelDefinition } from "../content/levels";
 import { randomRiddle, type Riddle } from "../content/riddles";
 import { playSound } from "../audio";
@@ -58,7 +64,6 @@ export class LevelRunner {
 	private readonly hud: Hud;
 	private readonly world: World;
 	private readonly camera = new Camera();
-	private readonly preview = new TrajectoryPreview();
 	private readonly input = new Input();
 	private readonly player: PlayerActor;
 	private readonly pickupViews: PickupView[] = [];
@@ -122,7 +127,6 @@ export class LevelRunner {
 		this.createEnemies();
 		this.exitBox = this.createExit();
 
-		this.scene.world.addChild(this.preview.view);
 		app.ticker.add(this.tick);
 
 		if (import.meta.env.DEV) {
@@ -146,13 +150,16 @@ export class LevelRunner {
 		const sprite = new Sprite(Assets.get<Texture>(playerFrames.idle[0]));
 		sprite.scale.set(Gameplay.SPRITE_SCALE);
 
+		const costume = new Sprite(Assets.get<Texture>(playerShirtFrames.idle[0]));
+		costume.tint = outfitOf(this.save.outfit).color;
+
 		const player = new PlayerActor(
 			sprite,
 			{
-				idle: createClip(playerFrames.idle, Animation.IDLE_FPS),
-				run: createClip(playerFrames.walk, Animation.RUN_FPS),
-				jump: createClip(playerFrames.jump, 1, false),
-				fall: createClip(playerFrames.fall, 1, false),
+				idle: createClip(playerFrames.idle, Animation.IDLE_FPS, true, playerShirtFrames.idle),
+				run: createClip(playerFrames.walk, Animation.RUN_FPS, true, playerShirtFrames.walk),
+				jump: createClip(playerFrames.jump, 1, false, playerShirtFrames.jump),
+				fall: createClip(playerFrames.fall, 1, false, playerShirtFrames.fall),
 			},
 			{
 				width: Gameplay.PLAYER_WIDTH,
@@ -160,9 +167,9 @@ export class LevelRunner {
 				feet: metrics.feet,
 			},
 			PLAYER_SPAWN_X,
-			this.view.groundY
+			this.view.groundY,
+			costume
 		);
-		player.hasBow = Boolean(this.level.bow);
 		return player;
 	}
 
@@ -204,23 +211,32 @@ export class LevelRunner {
 	}
 
 	private createTargets(): void {
+		const art = spriteMetrics("items/switch-off");
+		const size = 56;
+
 		for (const target of this.level.targets ?? []) {
 			const x = target.x;
-			const y = this.view.groundY - target.dy;
-			const size = 56;
+			const base = this.view.groundY - surfaceHeight(this.level, x);
 
 			const sprite = new Sprite(Assets.get<Texture>(itemFrames.switchOff));
-			sprite.anchor.set(0.5, 0.5);
+			sprite.anchor.set(0.5, art.feet);
 			sprite.width = size;
 			sprite.height = size;
 			sprite.x = x;
-			sprite.y = y;
+			sprite.y = base;
 			this.scene.world.addChild(sprite);
 			this.targetSprites.set(target.id, sprite);
 
+			const artWidth = (art.artWidth / art.width) * size;
+			const artHeight = (art.artHeight / art.height) * size;
 			this.world.addSwitch({
 				id: target.id,
-				box: { x: x - size / 2, y: y - size / 2, width: size, height: size },
+				box: {
+					x: x - artWidth / 2,
+					y: base - artHeight,
+					width: artWidth,
+					height: artHeight - 6,
+				},
 				active: false,
 			});
 		}
@@ -517,19 +533,6 @@ export class LevelRunner {
 			if (sprite.visible && sprite.texture !== texture) sprite.texture = texture;
 		}
 
-		if (this.player.isCharging) {
-			this.preview.view.visible = true;
-			this.preview.update(
-				this.player.x + this.player.facing * (this.player.width / 2 + 10),
-				this.player.y - this.player.height * 0.62,
-				this.player.facing,
-				this.player.charge,
-				this.view.groundY
-			);
-		} else {
-			this.preview.view.visible = false;
-		}
-
 		if (this.finished) return;
 		if (boxesOverlap(actorBox(this.player), this.exitBox)) this.finish("won");
 	};
@@ -573,7 +576,10 @@ export class LevelRunner {
 			window.addEventListener("keydown", onKey, true);
 		});
 
-		await story(levelStories[this.level.id]?.intro ?? [], this.save.hero);
+		await story(levelStories[this.level.id]?.intro ?? [], this.save.hero, {
+			scene: (this.level.id - 1) % backgrounds.length,
+			outfit: outfitOf(this.save.outfit),
+		});
 	}
 
 	dispose(): void {

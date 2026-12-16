@@ -31,11 +31,24 @@ export interface LevelDefinition {
 		variant?: number;
 	}>;
 	/** Wall targets that open a door when an arrow hits them. */
-	targets?: Array<{ id: string; x: number; dy: number; opens: string }>;
+	targets?: Array<{ id: string; x: number; opens: string }>;
 	doors?: Array<{ id: string; x: number }>;
-	bow?: boolean;
 	boss?: { x: number; from: number; to: number };
 	exit: { x: number; dy: number };
+}
+
+/**
+ * Height of the surface under a world x: the platform that covers it, or the
+ * ground when there is none. A button always stands on this surface.
+ */
+export function surfaceHeight(level: LevelDefinition, x: number): number {
+	let height = 0;
+	for (const platform of level.platforms ?? []) {
+		if (x < platform.x || x > platform.x + platform.width) continue;
+		if (platform.move) continue;
+		height = Math.max(height, platform.dy);
+	}
+	return height;
 }
 
 const COIN = 46;
@@ -80,7 +93,7 @@ export const levels: LevelDefinition[] = [
 		id: 2,
 		name: "El puente roto",
 		subtitle: "Capítulo 2",
-		hint: "Mantén K o X para tensar el arco: la línea de puntos muestra la trayectoria. Dispara al blanco para abrir la puerta.",
+		hint: "Salta a la plataforma del barranco y pisa el botón de piedra: la puerta se abrirá.",
 		width: 3200,
 		ground: [
 			[0, 900],
@@ -112,16 +125,15 @@ export const levels: LevelDefinition[] = [
 			{ x: 2950, dy: 60 },
 		],
 		enemies: [{ kind: "alien", x: 1500, from: 1150, to: 1850, variant: 1 }],
-		targets: [{ id: "target-1", x: 2080, dy: 150, opens: "door-1" }],
+		targets: [{ id: "target-1", x: 2080, opens: "door-1" }],
 		doors: [{ id: "door-1", x: 2260 }],
-		bow: true,
 		exit: { x: 3080, dy: 40 },
 	},
 	{
 		id: 3,
 		name: "La cripta del ojo",
 		subtitle: "Capítulo 3",
-		hint: "Las plataformas flotantes se atraviesan desde abajo. La que se mueve no espera a nadie.",
+		hint: "Las plataformas flotantes se atraviesan desde abajo. El botón de la cripta abre la puerta.",
 		width: 2800,
 		ground: [
 			[0, 700],
@@ -151,16 +163,15 @@ export const levels: LevelDefinition[] = [
 			{ x: 2150, dy: 60 },
 		],
 		enemies: [{ kind: "eye", x: 1700, from: 1550, to: 2150 }],
-		targets: [{ id: "target-2", x: 2080, dy: 150, opens: "door-2" }],
+		targets: [{ id: "target-2", x: 2080, opens: "door-2" }],
 		doors: [{ id: "door-2", x: 2320 }],
-		bow: true,
 		exit: { x: 2680, dy: 40 },
 	},
 	{
 		id: 4,
 		name: "La sala del conde",
 		subtitle: "Capítulo 4",
-		hint: "El Conde embiste. Tres flechas y se rinde: salta sobre él o dispara desde lejos.",
+		hint: "El Conde embiste. Tres pisotones en la cabeza y se rinde: salta sobre él.",
 		width: 2400,
 		ground: [[0, 2400]],
 		platforms: [
@@ -185,7 +196,6 @@ export const levels: LevelDefinition[] = [
 		],
 		enemies: [{ kind: "slime", x: 500, from: 300, to: 800 }],
 		boss: { x: 1800, from: 1200, to: 2200 },
-		bow: true,
 		exit: { x: 2300, dy: 40 },
 	},
 	{
@@ -234,9 +244,8 @@ export const levels: LevelDefinition[] = [
 			{ kind: "alien", x: 1300, from: 1000, to: 1650, variant: 3 },
 			{ kind: "eye", x: 2200, from: 1900, to: 2450 },
 		],
-		targets: [{ id: "target-3", x: 2560, dy: 270, opens: "door-3" }],
+		targets: [{ id: "target-3", x: 2560, opens: "door-3" }],
 		doors: [{ id: "door-3", x: 2760 }],
-		bow: true,
 		exit: { x: 2920, dy: 40 },
 	},
 	{
@@ -280,14 +289,13 @@ export const levels: LevelDefinition[] = [
 			{ kind: "alien", x: 1800, from: 1550, to: 2050, variant: 0 },
 			{ kind: "alien", x: 3000, from: 2750, to: 3300, variant: 2 },
 		],
-		bow: true,
 		exit: { x: 3280, dy: 40 },
 	},
 	{
 		id: 7,
 		name: "Las minas del eco",
 		subtitle: "Capítulo 7",
-		hint: "Cada hueco es una caída. El botón está al fondo, así que dispara antes de saltar.",
+		hint: "Cada hueco es una caída. Pisa el botón de la plataforma antes de seguir.",
 		width: 3600,
 		ground: [
 			[0, 700],
@@ -328,9 +336,8 @@ export const levels: LevelDefinition[] = [
 			{ kind: "eye", x: 1300, from: 950, to: 1450 },
 			{ kind: "alien", x: 2700, from: 2550, to: 3200, variant: 3 },
 		],
-		targets: [{ id: "target-4", x: 2380, dy: 170, opens: "door-4" }],
+		targets: [{ id: "target-4", x: 2380, opens: "door-4" }],
 		doors: [{ id: "door-4", x: 2600 }],
-		bow: true,
 		exit: { x: 3480, dy: 40 },
 	},
 	{
@@ -370,7 +377,6 @@ export const levels: LevelDefinition[] = [
 		],
 		enemies: [{ kind: "slime", x: 800, from: 500, to: 1150 }],
 		boss: { x: 2300, from: 1500, to: 2800 },
-		bow: true,
 		exit: { x: 2900, dy: 40 },
 	},
 ];
@@ -381,25 +387,25 @@ export const levelStories: Record<number, { intro: StoryLine[]; outro: StoryLine
 		intro: [
 			{
 				speaker: "Narrador",
-				portrait: "none",
+				character: "none",
 				text: "Bosque de los Enigmas. Aquí el suelo es firme, el aire huele a musgo y cada criatura hace la misma pregunta al que pasa.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
+				character: "david",
 				text: "Si respondo bien, sigo. Si fallo... me juego una vida. Está bien. Tengo cuatro y una promesa.",
 			},
 		],
 		outro: [
 			{
 				speaker: "David",
-				portrait: "david",
+				character: "david",
 				text: "La gema del bosque. Dicen que abre el puente viejo... pero el puente está roto.",
 			},
 			{
 				speaker: "Narrador",
-				portrait: "none",
-				text: "En el roble hueco, un arco de madera espera desde hace cien años. Y una flecha con nombre grabado: «piensa antes de soltar».",
+				character: "none",
+				text: "En el roble hueco, una puerta espera desde hace cien años. Y un rótulo de metal: «piensa antes de cruzar».",
 			},
 		],
 	},
@@ -407,29 +413,29 @@ export const levelStories: Record<number, { intro: StoryLine[]; outro: StoryLine
 		intro: [
 			{
 				speaker: "David",
-				portrait: "david",
-				text: "Un arco. Mantengo el tiro y veo la curva antes de soltar. Nunca había tenido tanta razón para apuntar.",
+				character: "david",
+				text: "Un botón de piedra y una puerta cerrada. Todo lo que sé del mundo cabe en acertar a tiempo.",
 			},
 			{
 				speaker: "Narrador",
-				portrait: "none",
-				text: "Cruza el barranco. Dispara al blanco para levantar la puerta de piedra. Los huecos no perdonan: calcula el salto.",
+				character: "none",
+				text: "Cruza el barranco. Pisa el botón de la plataforma para levantar la puerta de piedra. Los huecos no perdonan: calcula el salto.",
 			},
 		],
 		outro: [
 			{
 				speaker: "Conde Enigma",
-				portrait: "conde",
-				text: "Has abierto mi puerta con un arco de leñador. No está mal. Te cuento algo: yo también amé. Y también se me olvidó su voz.",
+				character: "conde",
+				text: "Has abierto mi puerta con las manos. Un leñador no necesita más. Te cuento algo: yo también amé. Y también se me olvidó su voz.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
+				character: "david",
 				text: "¡No hables de Angela! ¿Qué le has hecho?",
 			},
 			{
 				speaker: "Conde Enigma",
-				portrait: "conde",
+				character: "conde",
 				text: "Todavía nada. Por ahora solo le presto mis recuerdos. Los míos son más tranquilos.",
 			},
 		],
@@ -438,24 +444,24 @@ export const levelStories: Record<number, { intro: StoryLine[]; outro: StoryLine
 		intro: [
 			{
 				speaker: "Narrador",
-				portrait: "none",
+				character: "none",
 				text: "La cripta del Ojo. Las plataformas flotan sobre un pozo sin fondo y el Ojo Malvado vigila el mecanismo.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
-				text: "Disparo al botón de la pared. Si la puerta se cierra, la cripta se traga el pasillo.",
+				character: "david",
+				text: "Piso el botón del pasillo. Si la puerta se cierra, la cripta se traga el pasillo.",
 			},
 		],
 		outro: [
 			{
 				speaker: "Angela",
-				portrait: "angela",
+				character: "angela",
 				text: "David... ya no recuerdo el color de tus ojos. Corre.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
+				character: "david",
 				text: "Aguanta. Estoy a dos puertas.",
 			},
 		],
@@ -464,24 +470,24 @@ export const levelStories: Record<number, { intro: StoryLine[]; outro: StoryLine
 		intro: [
 			{
 				speaker: "Conde Enigma",
-				portrait: "conde",
-				text: "Bienvenido a mi salón. Aquí no hay adivinanzas: aquí solo hay tres flechas y un viejo con prisa.",
+				character: "conde",
+				text: "Bienvenido a mi salón. Aquí no hay adivinanzas: aquí solo hay tres pisotones y un viejo con prisa.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
-				text: "Tres flechas. Tres recuerdos tuyos que voy a devolverte... aunque no quiera.",
+				character: "david",
+				text: "Tres pisotones. Tres recuerdos tuyos que voy a devolverte... aunque no quiera.",
 			},
 		],
 		outro: [
 			{
 				speaker: "Conde Enigma",
-				portrait: "conde",
+				character: "conde",
 				text: "Ah... ya recuerdo su nombre. Y duele tanto como entonces. Toma. La llave de la torre. No vuelvas.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
+				character: "david",
 				text: "Volveré. Pero con Angela, no con tu llave.",
 			},
 		],
@@ -490,19 +496,19 @@ export const levelStories: Record<number, { intro: StoryLine[]; outro: StoryLine
 		intro: [
 			{
 				speaker: "Narrador",
-				portrait: "none",
-				text: "La torre. Todo lo aprendido sirve aquí: monedas para el camino, flechas para los ojos, y una puerta que solo se abre desde dentro.",
+				character: "none",
+				text: "La torre. Todo lo aprendido sirve aquí: monedas para la ropa, botones para las puertas y una puerta que solo se abre desde dentro.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
+				character: "david",
 				text: "Última puerta. Última pregunta. Y después, casa.",
 			},
 		],
 		outro: [
 			{
 				speaker: "Narrador",
-				portrait: "none",
+				character: "none",
 				text: "La torre se abre hacia el río. Abajo, el agua brilla como el cristal y el camino sigue.",
 			},
 		],
@@ -511,19 +517,19 @@ export const levelStories: Record<number, { intro: StoryLine[]; outro: StoryLine
 		intro: [
 			{
 				speaker: "Narrador",
-				portrait: "none",
+				character: "none",
 				text: "El río de cristal. Las plataformas no se quedan quietas: suben, bajan y cruzan el cauce sin avisar.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
+				character: "david",
 				text: "Un paso en falso y el río me lleva. Respira, espera y salta.",
 			},
 		],
 		outro: [
 			{
 				speaker: "Angela",
-				portrait: "angela",
+				character: "angela",
 				text: "Te oigo desde aquí. Cada vez más cerca... no te detengas.",
 			},
 		],
@@ -532,19 +538,19 @@ export const levelStories: Record<number, { intro: StoryLine[]; outro: StoryLine
 		intro: [
 			{
 				speaker: "Narrador",
-				portrait: "none",
+				character: "none",
 				text: "Las minas del eco. Cada hueco es una caída y cada eco repite la pregunta que no supiste responder.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
+				character: "david",
 				text: "Ya no me dan miedo las preguntas. Me dan miedo los huecos.",
 			},
 		],
 		outro: [
 			{
 				speaker: "Conde Enigma",
-				portrait: "conde",
+				character: "conde",
 				text: "Sigues aquí. Empiezo a pensar que el que roba recuerdos debería aprender de ti.",
 			},
 		],
@@ -553,12 +559,12 @@ export const levelStories: Record<number, { intro: StoryLine[]; outro: StoryLine
 		intro: [
 			{
 				speaker: "Conde Enigma",
-				portrait: "conde",
+				character: "conde",
 				text: "Mi salón, mi trono y mi última oportunidad. Si me quitas los recuerdos, no me quedará nada.",
 			},
 			{
 				speaker: "David",
-				portrait: "david",
+				character: "david",
 				text: "Por eso mismo voy a devolvértelos. Todos. Empezando por los de ella.",
 			},
 		],

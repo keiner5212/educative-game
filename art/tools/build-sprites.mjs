@@ -3,7 +3,6 @@ import { join, resolve } from "node:path";
 import {
 	alien,
 	angela,
-	arrowSprite,
 	coin,
 	conde,
 	david,
@@ -67,7 +66,6 @@ const ITEM_SPRITES = [
 	["items/coin-1", coin(0)],
 	["items/coin-2", coin(1)],
 	["items/gem", gem()],
-	["items/arrow", arrowSprite()],
 	["items/door", door()],
 	["items/switch-off", switchSprite(false)],
 	["items/switch-on", switchSprite(true)],

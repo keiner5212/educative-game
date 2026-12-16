@@ -31,12 +31,16 @@ export function showLevelSelect(
 		);
 
 		const wallet = el("div", "levels__wallet");
+		const coins = el("span", "levels__count", String(save.coins));
+		wallet.append(image(itemFrames.coin[0], "levels__icon", "monedas"));
+		wallet.append(coins);
 		const count = el("span", "levels__count", String(save.diamonds));
 		wallet.append(image(itemFrames.diamond, "levels__icon", "diamantes"));
 		wallet.append(count);
 		wallet.append(
 			button("Tienda", "button--ghost", () => {
 				void options.onShop().then(() => {
+					coins.textContent = String(save.coins);
 					count.textContent = String(save.diamonds);
 				});
 			})

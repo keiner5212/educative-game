@@ -9,8 +9,18 @@ import playerIdle1 from "../../assets/sprites/player/idle-1.png";
 import playerIdle2 from "../../assets/sprites/player/idle-2.png";
 import playerWalk1 from "../../assets/sprites/player/walk-1.png";
 import playerWalk2 from "../../assets/sprites/player/walk-2.png";
+import playerWalk3 from "../../assets/sprites/player/walk-3.png";
 import playerJump from "../../assets/sprites/player/jump.png";
 import playerFall from "../../assets/sprites/player/fall.png";
+
+// The jacket of the hero, cut out of the body so the shop can repaint it.
+import playerShirtIdle1 from "../../assets/sprites/player/shirt/idle-1.png";
+import playerShirtIdle2 from "../../assets/sprites/player/shirt/idle-2.png";
+import playerShirtWalk1 from "../../assets/sprites/player/shirt/walk-1.png";
+import playerShirtWalk2 from "../../assets/sprites/player/shirt/walk-2.png";
+import playerShirtWalk3 from "../../assets/sprites/player/shirt/walk-3.png";
+import playerShirtJump from "../../assets/sprites/player/shirt/jump.png";
+import playerShirtFall from "../../assets/sprites/player/shirt/fall.png";
 
 // Enemies ------------------------------------------------------------------
 import slimeIdle1 from "../../assets/sprites/enemies/slime-idle-1.png";
@@ -53,11 +63,18 @@ import conde3 from "../../assets/sprites/npcs/conde-3.png";
 import conde4 from "../../assets/sprites/npcs/conde-4.png";
 import conde5 from "../../assets/sprites/npcs/conde-5.png";
 
+// Angela, the one the count stole the memories from --------------------------
+import angela1 from "../../assets/sprites/npcs/angela-1.png";
+import angela2 from "../../assets/sprites/npcs/angela-2.png";
+import angela3 from "../../assets/sprites/npcs/angela-3.png";
+import angela4 from "../../assets/sprites/npcs/angela-4.png";
+import angela5 from "../../assets/sprites/npcs/angela-5.png";
+import angela6 from "../../assets/sprites/npcs/angela-6.png";
+
 // Items --------------------------------------------------------------------
 import coin1 from "../../assets/sprites/items/coin-1.png";
 import coin2 from "../../assets/sprites/items/coin-2.png";
 import gem from "../../assets/sprites/items/gem.png";
-import arrow from "../../assets/sprites/items/arrow.png";
 import door from "../../assets/sprites/items/door.png";
 import switchOff from "../../assets/sprites/items/switch-off.png";
 import switchOn from "../../assets/sprites/items/switch-on.png";
@@ -77,10 +94,7 @@ import background2 from "../../assets/world/backgrounds/background-2.png";
 import background3 from "../../assets/world/backgrounds/background-3.png";
 
 // Scenes -------------------------------------------------------------------
-import portraitDavid from "../../assets/scenes/portrait-david.png";
-import portraitAngela from "../../assets/scenes/portrait-angela.png";
 import portraitConde from "../../assets/scenes/portrait-conde.png";
-import portraitMonster from "../../assets/scenes/portrait-monster.png";
 
 // Audio --------------------------------------------------------------------
 import music from "../../assets/audio/music.mp3";
@@ -90,9 +104,23 @@ import enemyDeathSound from "../../assets/audio/enemy-death.mp3";
 
 export const playerFrames = {
 	idle: [playerIdle1, playerIdle2],
-	walk: [playerWalk1, playerWalk2],
+	walk: [playerWalk1, playerWalk2, playerWalk3],
 	jump: [playerJump],
 	fall: [playerFall],
+};
+
+export const playerShirtFrames = {
+	idle: [playerShirtIdle1, playerShirtIdle2],
+	walk: [playerShirtWalk1, playerShirtWalk2, playerShirtWalk3],
+	jump: [playerShirtJump],
+	fall: [playerShirtFall],
+};
+
+export const angelaFrames = {
+	idle: [angela1, angela2],
+	walk: [angela3, angela4],
+	jump: [angela5],
+	fall: [angela6],
 };
 
 export const enemyFrames = {
@@ -145,7 +173,6 @@ export const enemyFrames = {
 export const itemFrames = {
 	coin: [coin1, coin2],
 	gem,
-	arrow,
 	door,
 	switchOff,
 	switchOn,
@@ -166,10 +193,7 @@ export const worldTiles = {
 export const backgrounds = [background1, background2, background3];
 
 export const sceneFrames = {
-	david: portraitDavid,
-	angela: portraitAngela,
-	monster: portraitMonster,
-	portraitConde,
+	conde: portraitConde,
 };
 
 export const audio = {
@@ -181,16 +205,18 @@ export const audio = {
 
 export const everyAsset: string[] = [
 	...new Set([
-	...Object.values(playerFrames).flat(),
-	...Object.values(enemyFrames)
-		.flatMap((group) =>
-			Array.isArray(group)
-				? group.flatMap((alien) => Object.values(alien).flat())
-				: Object.values(group).flat()
-		),
-	...Object.values(itemFrames).flat(),
-	...Object.values(worldTiles),
-	...backgrounds,
-	...Object.values(sceneFrames).flat(),
+		...Object.values(playerFrames).flat(),
+		...Object.values(playerShirtFrames).flat(),
+		...Object.values(angelaFrames).flat(),
+		...Object.values(enemyFrames)
+			.flatMap((group) =>
+				Array.isArray(group)
+					? group.flatMap((alien) => Object.values(alien).flat())
+					: Object.values(group).flat()
+			),
+		...Object.values(itemFrames).flat(),
+		...Object.values(worldTiles),
+		...backgrounds,
+		...Object.values(sceneFrames).flat(),
 	]),
 ];

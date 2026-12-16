@@ -29,15 +29,6 @@ export const Physics = {
 	JUMP_BUFFER_TIME: 0.12,
 	FIXED_STEP: 1 / 120,
 	MAX_FRAME_DELTA: 0.25,
-
-	ARROW_SPEED: 1000,
-	/** Launch angle of the arrow, in radians. */
-	ARROW_ANGLE: Math.PI / 6,
-	ARROW_GRAVITY: 900,
-	ARROW_CHARGE_TIME: 0.85,
-	ARROW_MIN_POWER: 0.2,
-	ARROW_COOLDOWN: 0.28,
-	ARROW_LIFETIME: 3,
 } as const;
 
 /** Highest point of a full jump, in pixels. */

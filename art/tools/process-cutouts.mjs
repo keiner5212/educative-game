@@ -25,12 +25,7 @@ const BAND = 6;
 
 // interiorLimit removes the key spill inside the character: 0 for the green key
 // portraits (no green in the art), low for the magenta ones (the monster is purple).
-const JOBS = [
-	{ from: "cutout-david.png", to: "portrait-david.png", interiorLimit: 0 },
-	{ from: "cutout-angela.png", to: "portrait-angela.png", interiorLimit: 0 },
-	{ from: "cutout-conde.png", to: "portrait-conde.png" },
-	{ from: "cutout-monster.png", to: "portrait-monster.png" },
-];
+const JOBS = [{ from: "cutout-conde.png", to: "portrait-conde.png" }];
 
 function decode(buffer) {
 	const decoded = jpeg.decode(buffer, { useTArray: true, maxMemoryUsageInMB: 1024 });

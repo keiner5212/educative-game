@@ -29,7 +29,7 @@ No API key found.
 
 Create the file  .secrets/minimax.env  with a single line:
 
-    MINIMAX_API_KEY=your_key_here
+	MINIMAX_API_KEY=your_key_here
 
 The file is gitignored and only this script reads it.
 `);
@@ -157,6 +157,18 @@ const SHEETS = [
 			"Panels in reading order: standing idle, tilted to the right, tilted to the left, " +
 			"jumping upwards, falling downwards, waving. " +
 			"Flat solid green chroma key background in every panel.",
+	},
+	{
+		name: "sprite-angela",
+		prompt:
+			SHEET_FRAME +
+			" The character is a young woman with long golden blonde hair, a violet and " +
+			"purple dress with white trim, dark boots and soft violet eyes. " +
+			"Panels in reading order: standing still with the arms down at the sides, standing " +
+			"still breathing in with the arms a little away from the body, walking with the " +
+			"left leg forward, walking with the right leg forward, jumping upwards, falling " +
+			"downwards. " +
+			"Flat solid bright green chroma key background in every panel.",
 	},
 	{
 		name: "sprite-conde",

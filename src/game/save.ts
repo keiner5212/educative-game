@@ -12,6 +12,10 @@ export interface SaveData {
 	/** Best run of every level, by level id. */
 	stars: Record<number, number>;
 	diamonds: number;
+	/** The coins of the road, they pay the clothes of the shop. */
+	coins: number;
+	/** The id of the outfit the hero wears. */
+	outfit: string;
 	livesBonus: number;
 	wildcards: number;
 	seenIntro: boolean;
@@ -22,6 +26,8 @@ const EMPTY: SaveData = {
 	hero: "",
 	stars: {},
 	diamonds: 0,
+	coins: 0,
+	outfit: "real",
 	livesBonus: 0,
 	wildcards: 0,
 	seenIntro: false,
@@ -37,6 +43,8 @@ export function loadSave(): SaveData {
 			hero: typeof parsed.hero === "string" ? parsed.hero : "",
 			stars: parsed.stars && typeof parsed.stars === "object" ? { ...parsed.stars } : {},
 			diamonds: Number.isFinite(parsed.diamonds) ? Number(parsed.diamonds) : 0,
+			coins: Number.isFinite(parsed.coins) ? Number(parsed.coins) : 0,
+			outfit: typeof parsed.outfit === "string" ? parsed.outfit : "real",
 			livesBonus: Number.isFinite(parsed.livesBonus) ? Number(parsed.livesBonus) : 0,
 			wildcards: Number.isFinite(parsed.wildcards) ? Number(parsed.wildcards) : 0,
 			seenIntro: parsed.seenIntro === true,

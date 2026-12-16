@@ -20,13 +20,13 @@ export function showMenu(actions: MenuActions): () => void {
 	const em = el("em", "", "World");
 	title.append(em);
 
-	card.append(image(sceneFrames.portraitConde, "menu__art", "Conde Enigma"));
+	card.append(image(sceneFrames.conde, "menu__art", "Conde Enigma"));
 	card.append(title);
 	card.append(
 		el(
 			"p",
 			"menu__subtitle",
-			"Un juego de adivinanzas, arcos y recuerdos"
+			"Un juego de adivinanzas, puertas y recuerdos"
 		)
 	);
 
@@ -37,7 +37,7 @@ export function showMenu(actions: MenuActions): () => void {
 			el(
 				"p",
 				"menu__progress",
-				`Estrellas ${total}/${levels.length * Gameplay.STARS_PER_LEVEL} · Diamantes ${save.diamonds}`
+				`Estrellas ${total}/${levels.length * Gameplay.STARS_PER_LEVEL} · Diamantes ${save.diamonds} · Monedas ${save.coins}`
 			)
 		);
 	}
@@ -49,7 +49,7 @@ export function showMenu(actions: MenuActions): () => void {
 	buttons.append(button("Créditos", "button--ghost", actions.onCredits));
 	card.append(buttons);
 
-	card.append(el("p", "menu__footer", "A / D moverse · W / Espacio saltar · K tensar el arco"));
+	card.append(el("p", "menu__footer", "A / D moverse · W / Espacio saltar"));
 
 	menu.append(card);
 	uiRoot().append(menu);

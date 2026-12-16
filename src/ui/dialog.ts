@@ -1,18 +1,25 @@
 import { button, clear, el, image, uiRoot } from "./dom";
-import { sceneFrames } from "../game/engine/assets";
+import {
+	angelaFrames,
+	backgrounds,
+	enemyFrames,
+	playerFrames,
+	playerShirtFrames,
+} from "../game/engine/assets";
+import type { Character, StoryLine } from "../game/content/story";
+import type { Outfit } from "../game/content/outfits";
 
-const PORTRAITS: Record<string, string | undefined> = {
-	david: sceneFrames.david,
-	angela: sceneFrames.angela,
-	conde: sceneFrames.portraitConde,
-	monster: sceneFrames.monster,
-	none: undefined,
-};
-
-export function portraitOf(name?: string): string | undefined {
-	if (!name) return undefined;
-	return PORTRAITS[name];
+interface CastMember {
+	readonly frames: readonly string[];
+	readonly side: "left" | "right";
 }
+
+/** The characters of the story, standing in the scene. */
+const CAST: Record<Exclude<Character, "none">, CastMember> = {
+	david: { frames: playerFrames.idle, side: "left" },
+	angela: { frames: angelaFrames.idle, side: "right" },
+	conde: { frames: enemyFrames.conde.idle, side: "right" },
+};
 
 export interface DialogAction {
 	label: string;
@@ -23,50 +30,98 @@ export interface DialogAction {
 export interface DialogOptions {
 	text: string;
 	name?: string;
-	portrait?: string;
+	character?: Character;
+	/** The scenario of the scene: an index of the backgrounds. */
+	scene?: number;
+	/** The clothes of the hero, so he wears them in the scene too. */
+	outfit?: Outfit;
 	actions?: DialogAction[];
 	typewriter?: boolean;
 }
 
-function buildShell(options: DialogOptions): {
-	dialog: HTMLElement;
-	textNode: HTMLElement;
-	actionsNode: HTMLElement;
-} {
-	const dialog = el(
-		"div",
-		`dialog panel ${options.portrait ? "" : "dialog--no-portrait"}`
-	);
+interface Stage {
+	root: HTMLElement;
+	name: HTMLElement;
+	text: HTMLElement;
+	actions: HTMLElement;
+}
 
-	if (options.portrait) {
-		dialog.append(image(options.portrait, "dialog__portrait", options.name ?? ""));
+/** The scenario, the floor and the box of text of the scene. */
+function buildStage(options: DialogOptions): Stage {
+	const root = el("div", "vn");
+
+	const sky = el("div", "vn__sky");
+	const scene = options.scene ?? 0;
+	sky.style.backgroundImage = `url(${backgrounds[scene % backgrounds.length]})`;
+	root.append(sky);
+
+	root.append(el("div", "vn__floor"));
+
+	const box = el("div", "vn__box panel");
+	const body = el("div", "vn__body");
+
+	const name = el("div", "vn__name", options.name ?? "");
+	if (options.name) body.append(name);
+
+	const text = el("div", "vn__text");
+	const actions = el("div", "vn__actions");
+	body.append(text, actions);
+	box.append(body);
+	root.append(box);
+
+	return { root, name, text, actions };
+}
+
+/** Puts the speaker in the scene and returns the stop of the idle animation. */
+function addActor(root: HTMLElement, options: DialogOptions): (() => void) | undefined {
+	if (!options.character || options.character === "none") return undefined;
+
+	const member = CAST[options.character];
+	const actor = el("div", `vn__actor vn__actor--${member.side}`);
+	const sprite = image(member.frames[0], "vn__sprite", options.name ?? "");
+	actor.append(sprite);
+
+	let jacket: HTMLElement | undefined;
+	if (options.character === "david" && options.outfit) {
+		jacket = el("div", "vn__jacket");
+		const colour = `#${options.outfit.color.toString(16).padStart(6, "0")}`;
+		jacket.style.background = colour;
+		actor.append(jacket);
 	}
 
-	const body = el("div", "dialog__body");
-	if (options.name) body.append(el("div", "dialog__name", options.name));
+	root.append(actor);
 
-	const textNode = el("div", "dialog__text");
-	body.append(textNode);
+	let frame = 0;
+	const paint = () => {
+		sprite.src = member.frames[frame];
+		if (!jacket) return;
+		const mask = playerShirtFrames.idle[frame];
+		jacket.style.setProperty("mask-image", `url(${mask})`);
+		jacket.style.setProperty("-webkit-mask-image", `url(${mask})`);
+	};
+	paint();
 
-	const actionsNode = el("div", "dialog__actions");
-	body.append(actionsNode);
+	const timer = setInterval(() => {
+		frame = (frame + 1) % member.frames.length;
+		paint();
+	}, 420);
 
-	dialog.append(body);
-	return { dialog, textNode, actionsNode };
+	return () => clearInterval(timer);
 }
 
 const TYPE_SPEED = 16;
 
-/** Shows a line of dialogue and resolves with the chosen action value. */
+/** Shows a line of the scene and resolves with the chosen action value. */
 export function showDialog(options: DialogOptions): Promise<string> {
 	return new Promise((resolve) => {
-		const root = uiRoot();
-		const { dialog, textNode, actionsNode } = buildShell(options);
-		root.append(dialog);
+		const { root, text, actions } = buildStage(options);
+		uiRoot().append(root);
+		const stop = addActor(root, options);
 
 		const close = (value: string) => {
 			window.removeEventListener("keydown", onKey, true);
-			dialog.remove();
+			stop?.();
+			root.remove();
 			resolve(value);
 		};
 
@@ -74,7 +129,7 @@ export function showDialog(options: DialogOptions): Promise<string> {
 			for (const action of options.actions ?? [
 				{ label: "Continuar", variant: "button--ghost" },
 			]) {
-				actionsNode.append(
+				actions.append(
 					button(action.label, action.variant ?? "button--ghost", () =>
 						close(action.value ?? action.label)
 					)
@@ -89,13 +144,13 @@ export function showDialog(options: DialogOptions): Promise<string> {
 			if (finished) return;
 			finished = true;
 			clearInterval(timer);
-			textNode.textContent = options.text;
+			text.textContent = options.text;
 			addActions();
 		};
 
 		const timer = setInterval(() => {
 			index += 1;
-			textNode.textContent = options.text.slice(0, index);
+			text.textContent = options.text.slice(0, index);
 			if (index >= options.text.length) finishTyping();
 		}, TYPE_SPEED);
 
@@ -118,7 +173,7 @@ export function showDialog(options: DialogOptions): Promise<string> {
 		};
 		window.addEventListener("keydown", onKey, true);
 
-		dialog.addEventListener("click", (event) => {
+		root.addEventListener("click", (event) => {
 			if ((event.target as HTMLElement).closest("button")) return;
 			finishTyping();
 		});
@@ -127,15 +182,25 @@ export function showDialog(options: DialogOptions): Promise<string> {
 	});
 }
 
+export interface StoryOptions {
+	/** The scenario of the scene, an index of the backgrounds. */
+	scene?: number;
+	/** The clothes of the hero. */
+	outfit?: Outfit;
+}
+
 export async function story(
-	lines: Array<{ name?: string; portrait?: string; text: string }>,
-	hero = "David"
+	lines: StoryLine[],
+	hero = "David",
+	options: StoryOptions = {}
 ): Promise<void> {
 	for (const line of lines) {
 		await showDialog({
-			name: line.name === "David" ? hero : line.name,
+			name: line.speaker === "David" ? hero : line.speaker,
+			character: line.character,
 			text: line.text.split("David").join(hero),
-			portrait: portraitOf(line.portrait),
+			scene: options.scene,
+			outfit: options.outfit,
 		});
 	}
 }
@@ -143,9 +208,9 @@ export async function story(
 /** Asks the name of the hero. This is the only free text of the game. */
 export function askName(): Promise<string> {
 	return new Promise((resolve) => {
-		const { dialog, textNode, actionsNode } = buildShell({ text: "" });
-		const field = el("div", "dialog__field");
-		const input = el("input", "dialog__input");
+		const { root, text, actions } = buildStage({ text: "" });
+		const field = el("div", "vn__field");
+		const input = el("input", "vn__input");
 		input.type = "text";
 		input.placeholder = "Tu nombre...";
 		input.maxLength = 14;
@@ -153,7 +218,7 @@ export function askName(): Promise<string> {
 
 		const submit = () => {
 			const value = input.value.trim().replace(/\s+/g, " ").slice(0, 14);
-			dialog.remove();
+			root.remove();
 			resolve(value || "David");
 		};
 
@@ -163,10 +228,10 @@ export function askName(): Promise<string> {
 
 		field.append(input);
 		field.append(button("Comenzar", "", submit));
-		textNode.textContent = "¿Cómo te llamas, héroe?";
-		clear(actionsNode);
-		actionsNode.append(field);
-		uiRoot().append(dialog);
+		text.textContent = "¿Cómo te llamas, héroe?";
+		clear(actions);
+		actions.append(field);
+		uiRoot().append(root);
 
 		window.setTimeout(() => input.focus(), 60);
 	});

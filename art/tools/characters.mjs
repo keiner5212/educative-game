@@ -506,38 +506,6 @@ export function diamond() {
 	return s;
 }
 
-export function arrowSprite() {
-	const s = new Svg(32, 16);
-	s.rect(2, 7, 22, 2, C.wood);
-	s.rect(2, 7, 22, 1, C.woodLight);
-	s.poly(
-		[
-			[30, 8],
-			[23, 4],
-			[23, 12],
-		],
-		C.metal
-	);
-	s.poly(
-		[
-			[4, 7],
-			[0, 3],
-			[8, 7],
-		],
-		C.cuff
-	);
-	s.poly(
-		[
-			[4, 9],
-			[0, 13],
-			[8, 9],
-		],
-		C.cuff
-	);
-
-	return s;
-}
-
 export function door() {
 	const s = new Svg(32, 64);
 

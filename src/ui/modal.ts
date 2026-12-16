@@ -96,7 +96,8 @@ export function showRules(): Promise<string> {
 			"Salta sobre los enemigos para derrotarlos sin responder.\n\n" +
 			"Cada nivel tiene tres estrellas escondidas. Con dos estrellas se abre el nivel siguiente.\n\n" +
 			"Los diamantes se gastan en la tienda: una vida extra o un comodín que descarta dos respuestas falsas.\n\n" +
-			"Desde el segundo nivel llevas un arco: mantén K o X para tensar, la línea de puntos muestra la trayectoria. Dispara a los blancos para abrir las puertas de piedra.",
+			"Las monedas se gastan en ropa: la chaqueta del héroe cambia de color según la que compres.\n\n" +
+			"Las puertas de piedra se abren pisando el botón que hay sobre la plataforma.",
 	});
 }
 

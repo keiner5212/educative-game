@@ -30,7 +30,7 @@ function openMenu(): void {
 function firstRun(): void {
 	void showInfo(
 		"Enigma World",
-		"Un juego educativo de adivinanzas, plataformas y puntería. " +
+		"Un juego educativo de adivinanzas, plataformas y acertijos. " +
 			"Se juega con teclado en el navegador. ¿Empezamos?"
 	).then(() => {
 		localStorage.setItem("accepted", "true");

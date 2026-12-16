@@ -50,7 +50,7 @@ export function autopilot(): void {
 	// through its dialogs. Any other #play-* hash only starts the game.
 	if (!mode.startsWith("play")) return;
 
-	if (mode === "play-space") {
+	if (mode.includes("space")) {
 		// Sends the space bar to check that the dialogs can be skipped.
 		window.setInterval(() => {
 			window.dispatchEvent(
@@ -72,17 +72,6 @@ export function autopilot(): void {
 		};
 		window.setTimeout(walk, 2500);
 		window.setInterval(walk, 500);
-	}
-
-	if (mode.includes("shoot")) {
-		// Charges the bow so the trajectory preview shows the arc.
-		const shoot = () => {
-			window.dispatchEvent(
-				new KeyboardEvent("keydown", { key: "k", bubbles: true })
-			);
-		};
-		window.setTimeout(shoot, 2500);
-		window.setInterval(shoot, 500);
 	}
 
 	if (mode === "play-jump") {
@@ -107,7 +96,7 @@ export function autopilot(): void {
 		}, 6000);
 	}
 
-	if (mode.includes("probe") || mode.includes("jump") || mode.includes("shoot")) {
+	if (mode.includes("probe") || mode.includes("jump")) {
 		const probe = document.createElement("pre");
 		probe.style.cssText =
 			"position:fixed;right:8px;bottom:8px;z-index:99;margin:0;padding:6px;background:#000c;color:#0f0;font:12px monospace;pointer-events:none";
@@ -138,25 +127,33 @@ export function autopilot(): void {
 				`vx=${player.velocityX.toFixed(1)} vy=${player.velocityY.toFixed(1)}`,
 				`grounded=${player.grounded} y=${player.y.toFixed(1)}`,
 				`peak=${peak.toFixed(1)}`,
-				`bow=${player.isCharging} charge=${player.charge.toFixed(2)}`,
 			].join(" ");
 			seen.add(line);
 			probe.textContent = `peaks: ${peaks.join(", ")}\n${[...seen].slice(-4).join("\n")}`;
 		}, 60);
 	}
 
-	const wanted = Number(mode.match(/(\d+)$/)?.[1] ?? 1);
+	const wanted = Number(mode.match(/(\d+)/)?.[1] ?? 1);
+	if (mode.includes("goto")) {
+		const x = Number(mode.match(/goto-(\d+)/)?.[1] ?? 0);
+		const timer = window.setInterval(() => {
+			const level = (window as unknown as { __level?: { player?: { x: number; y: number } } }).__level;
+			if (!level?.player) return;
+			level.player.x = x;
+			window.clearInterval(timer);
+		}, 100);
+	}
 	window.setInterval(() => {
 		const cards = document.querySelectorAll<HTMLButtonElement>(".levels__card");
 		const card = cards[wanted - 1];
 		const start = document.querySelector<HTMLButtonElement>(".level-card .button");
-		const next = document.querySelector<HTMLButtonElement>(".dialog .button");
-		const dialog = document.querySelector<HTMLElement>(".dialog");
+		const next = document.querySelector<HTMLButtonElement>(".vn .button");
+		const dialog = document.querySelector<HTMLElement>(".vn");
 
 		if (card && !card.disabled) card.click();
 		else if (start) start.click();
-		else if (next) next.click();
-		else if (dialog) dialog.click();
+		else if (next && !mode.includes("story")) next.click();
+		else if (dialog && !mode.includes("story")) dialog.click();
 	}, 250);
 }
 
@@ -167,8 +164,6 @@ interface ProbeLevel {
 		velocityY: number;
 		grounded: boolean;
 		y: number;
-		isCharging: boolean;
-		charge: number;
 		sprite: { texture: { label?: string } };
 	};
 }
